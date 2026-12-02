@@ -157,6 +157,37 @@ window.PORTFOLIO_WORKS = [
     ]
   },
   {
+    "key": "motiveStone",
+    "type": "detail",
+    "category": "상세페이지",
+    "title": "모티브스톤 라임플라스터 상세페이지",
+    "image": "assets/motivestone-cover.svg",
+    "alt": "모티브스톤 상세페이지의 제품 소개, 사용 제안, 시공 과정과 기능 정보",
+    "summary": "오뉴월스테이의 모티브스톤 라임플라스터 상세페이지 외주 작업입니다. 마케터가 제공한 기획을 바탕으로, 요청받은 키치한 무드를 형광 라임 컬러와 블랙, 굵은 타이포그래피로 표현했습니다. 연출컷은 생성형 AI를 활용해 제작했습니다.",
+    "contribution": "디자인·제작 100% (기획: 마케터)",
+    "gallery": [
+      "assets/motivestone-48.jpg",
+      "assets/motivestone-49.jpg",
+      "assets/motivestone-47.jpg",
+      "assets/motivestone-34.jpg",
+      "assets/motivestone-35.jpg"
+    ],
+    "notes": [
+      {
+        "heading": "디자인 무드",
+        "body": "형광 라임과 블랙의 강한 대비에 모눈 패턴과 프레임 그래픽을 더해 키치한 분위기를 표현했습니다."
+      },
+      {
+        "heading": "정보 표현",
+        "body": "제품 특징은 체크리스트로, 시공 과정은 단계별 이미지로 구분해 서로 다른 정보를 쉽게 구별하도록 디자인했습니다."
+      },
+      {
+        "heading": "제작 범위",
+        "body": "마케터의 기획을 바탕으로 상세페이지 디자인과 이미지 제작을 담당했습니다. 제품 연출컷에는 생성형 AI를 활용했습니다."
+      }
+    ]
+  },
+  {
     "key": "portraitRetouch",
     "type": "retouch",
     "category": "촬영본 보정 & 리터치",
