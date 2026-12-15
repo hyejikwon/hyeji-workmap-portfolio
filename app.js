@@ -10,31 +10,270 @@
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const plain=value=>String(value??'').replace(/<[^>]*>/g,'');
   const title=w=>names[w.key]||w.title;
-  let activeFilter='all';
-  const grid=document.getElementById('archive-grid');
-  function filteredWorks(){return works.filter(w=>activeFilter==='all'||w.type===activeFilter);}
-  const thumbnail=w=>'<img src="'+esc(w.image)+'" alt="'+esc(w.alt||title(w))+'" loading="lazy">';
-  function renderArchive(){const filtered=filteredWorks();grid.innerHTML=filtered.map(w=>`<a class="archive-item" href="#project/${esc(w.key)}"><div class="archive-picture">${thumbnail(w)}</div><div class="archive-kind"><span>${esc(typeNames[w.type])}</span>${w.personal?'<span class="personal">개인 프로젝트'+(w.type==='visual'?' · AI':'')+'</span>':''}</div><h3>${esc(title(w))}</h3>${w.periodLabel?`<p class="project-period">${esc(w.periodLabel)}</p>`:''}</a>`).join('');document.querySelector('.archive-count').textContent=`${filtered.length} WORKS`;}
-  document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{activeFilter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));renderArchive();}));
-  renderArchive();
 
+  const groups = {
+    detail: 'web', sns: 'content', event: 'content', visual: 'ai',
+    offline: 'offline', print: 'offline',
+  };
+  const fashionKeys = new Set([
+    'corduroyRenewal', 'connectKinloch', 'edinburghClub', 'fashionContent', 'edinburghCardNews',
+    'edinburghEventInfo', 'kinlochMoodBoard', 'influencerSponsorship', 'summerBanner',
+    'seasonOffBanner', 'chuseokBigSale', 'edinburghCompanyDeck',
+    'connectKinlochProposal', 'visualAi01', 'visualAi02', 'visualAi03',
+    'visualAi04', 'visualAi05', 'visualAi06',
+  ]);
+  const beautyKeys = new Set([
+    'pinkHaloTintLaunch', 'visualAi13', 'visualAi11', 'visualAi12', 'visualAi14', 'visualAi15',
+  ]);
+  const sectorNames = { fashion: '패션', beauty: '뷰티', lifestyle: '라이프스타일' };
+  const channelTitle = '하나의 제품, 두 가지 상세페이지';
+  const corduroyTitle = document.getElementById('corduroy-case-title').textContent;
+  document.querySelector('[data-channel-title]').textContent = channelTitle;
+  document.querySelector('[data-host-title]').textContent = byKey.hostPanel.title;
+  const caseStudies = [
+    { key: 'corduroyRenewal', type: 'detail', title: corduroyTitle, image: 'assets/corduroy-page-board-after.jpg' },
+    { ...byKey.edinburghCardNews, key: 'fashionContent', title: '에든버러클럽 SNS·시즌 프로모션' },
+    { ...byKey.granuleOfficial, key: 'channel', title: channelTitle },
+  ];
+  const highlights = [
+    'corduroyRenewal', 'channel', 'fashionContent', 'pinkHaloTintLaunch',
+    'visualAi01', 'connectKinloch', 'wadizFunding', 'denclePackage', 'dencleAds',
+  ];
+  const catalog = [...works, ...caseStudies];
+  const catalogByKey = Object.fromEntries(catalog.map(work => [work.key, work]));
+  const grid = document.getElementById('archive-grid');
+  const workCount = document.getElementById('work-count');
+  let selectedGroup = 'all';
+  let selectedSector = 'all';
+
+  function sectorOf(work) {
+    if (fashionKeys.has(work.key)) return 'fashion';
+    if (beautyKeys.has(work.key)) return 'beauty';
+    return 'lifestyle';
+  }
+
+  function workCaption(work) {
+    if (work.key === 'corduroyRenewal') return '상세페이지 리뉴얼 · 무신사 주문 건수 530% 증가';
+    if (work.key === 'connectKinloch') return '상세페이지 · 기획·카피·디자인 100%';
+    if (work.key === 'fashionContent') return 'SNS 콘텐츠 · 공식몰 시즌 프로모션';
+    if (work.key === 'channel') return '공식몰·카카오 선물하기 비교';
+    if (work.key === 'dencleAds') return '디지털 광고 배너 · Instagram / 모비온 · ' + work.contribution;
+    if (work.key === 'wadizFunding') return '펀딩 프로모션 · ' + work.contribution;
+    if (work.key === 'birthdayEvent' || work.key === 'summerEvent') return '프로모션 · ' + work.contribution;
+    if (work.key === 'pinkHaloTintLaunch') return '런칭 키비주얼 · 개인 프로젝트';
+    if (work.type === 'visual') return 'AI 비주얼' + (work.personal ? ' · 개인 프로젝트' : '');
+    return (work.category || typeNames[work.type]) + (work.personal ? ' · 개인 프로젝트' : '');
+  }
+
+  function renderArchive() {
+    const ordered = [
+      ...highlights.map(key => catalogByKey[key]),
+      ...catalog.filter(work => !highlights.includes(work.key)),
+    ];
+    const visible = ordered.filter(work => {
+      const matchesGroup = selectedGroup === 'all' || groups[work.type] === selectedGroup ||
+        (selectedGroup === 'ai' && ['pinkHaloTintLaunch','visualAi13'].includes(work.key));
+      return matchesGroup && (selectedSector === 'all' || sectorOf(work) === selectedSector);
+    });
+    grid.innerHTML = visible.map((work, index) => {
+      const heading = work.key === 'pinkHaloTintLaunch' ? 'Pink Halo 틴트 런칭 비주얼' : title(work);
+      return `<a class="work-card" href="#project/${esc(work.key)}">
+        <div class="work-thumb">${work.key === 'toothbrushGlobal' ? projectArtwork(work.image, '') : `<img src="${esc(work.image)}" alt="" loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async">`}</div>
+        <h2>${esc(heading)} <span aria-hidden="true">↗</span></h2>
+        <p>${esc(sectorNames[sectorOf(work)])} · ${esc(workCaption(work))}</p>
+      </a>`;
+    }).join('') || '<p class="work-empty">이 조건에 해당하는 작업이 없어요. 다른 분야나 작업 종류를 선택해 주세요.</p>';
+    workCount.textContent = visible.length + '개 작업';
+  }
+
+  for (const [selector, choose] of [
+    ['filter', value => { selectedGroup = value; }],
+    ['sector', value => { selectedSector = value; }],
+  ]) {
+    const buttons = [...document.querySelectorAll('[data-' + selector + ']')];
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        choose(button.dataset[selector]);
+        for (const peer of buttons) peer.setAttribute('aria-pressed', String(peer === button));
+        renderArchive();
+      });
+    }
+  }
+  renderArchive();
   const dialog=document.getElementById('project-dialog'),content=document.getElementById('project-content');
   const viewer=document.getElementById('image-viewer'),viewerImage=document.getElementById('viewer-image'),zoomButton=document.getElementById('zoom-image');
   let imageTrigger=null;
-  document.addEventListener('click',e=>{const link=e.target.closest('a[data-enlarge]');if(!link)return;e.preventDefault();imageTrigger=link;const photoCredit=link.closest('[data-photo-credit]')?.dataset.photoCredit;const sourceLabel=document.getElementById('viewer-photo-source');sourceLabel.textContent=photoCredit?'이미지 출처 : @'+photoCredit:'';sourceLabel.hidden=!photoCredit;viewerImage.src=link.href;viewerImage.alt=(link.querySelector('img')||link.closest('.host-art, .package-art, .ad-artwork, .study-panel, .detail-section')?.querySelector('img'))?.alt||'작업 이미지';viewer.classList.remove('is-zoomed');zoomButton.textContent='더 확대';zoomButton.setAttribute('aria-pressed','false');document.body.classList.add('modal-open');viewer.showModal();viewer.scrollTop=0;viewer.querySelector('.image-viewer-canvas').scrollTo(0,0);});
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-enlarge]');
+    if (!link) return;
+    event.preventDefault();
+    imageTrigger = link;
+    const photoCredit = link.closest('[data-photo-credit]')?.dataset.photoCredit;
+    const sourceLabel = document.getElementById('viewer-photo-source');
+    sourceLabel.textContent = photoCredit ? '이미지 출처 : @' + photoCredit : '';
+    sourceLabel.hidden = !photoCredit;
+    const reordered = [byKey.granule, byKey.toothbrushGlobal].find(work => link.href === new URL(work.image, document.baseURI).href);
+    viewer.classList.toggle('has-reordered-artwork', Boolean(reordered));
+    viewerImage.hidden = Boolean(reordered);
+    if (reordered) {
+      viewerImage.insertAdjacentHTML('afterend', projectArtwork(reordered.image, reordered.alt));
+    } else {
+      viewerImage.src = link.href;
+      viewerImage.alt = (link.querySelector('img') || link.closest('.host-art, .package-art, .ad-artwork, .study-panel, .detail-section')?.querySelector('img'))?.alt || '작업 이미지';
+    }
+    viewer.classList.remove('is-zoomed');
+    zoomButton.textContent = '더 확대';
+    zoomButton.setAttribute('aria-pressed','false');
+    document.body.classList.add('modal-open');
+    viewer.showModal();
+    viewer.scrollTop = 0;
+    viewer.querySelector('.image-viewer-canvas').scrollTo(0,0);
+  });
   document.getElementById('close-image').addEventListener('click',()=>viewer.close());
   document.getElementById('back-image').addEventListener('click',()=>viewer.close());
   viewer.addEventListener('cancel',e=>{e.preventDefault();viewer.close();});
-  viewer.addEventListener('close',()=>{viewerImage.removeAttribute('src');if(!dialog.open)document.body.classList.remove('modal-open');imageTrigger?.focus({preventScroll:true});});
+  viewer.addEventListener('close',()=>{viewerImage.removeAttribute('src');viewer.querySelector('.reordered-artwork')?.remove();if(!dialog.open)document.body.classList.remove('modal-open');imageTrigger?.focus({preventScroll:true});});
   zoomButton.addEventListener('click',()=>{const zoomed=viewer.classList.toggle('is-zoomed');zoomButton.textContent=zoomed?'화면에 맞추기':'더 확대';zoomButton.setAttribute('aria-pressed',String(zoomed));});
-  let returnHash='#selected',returnFocus=null,openedFromPage=false;
-  const image=(src,alt,caption='')=>`<div class="large-work"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"></div><p class="image-caption">${esc(caption)} <a href="${esc(src)}" data-enlarge>이미지 크게 보기 ↗</a></p>`;
+  function projectArtwork(src, alt) {
+    if (src === byKey.toothbrushGlobal.image) {
+      const description = alt ? `role="img" aria-label="${esc(alt)}"` : 'aria-hidden="true"';
+      return `<div class="reordered-artwork toothbrush-artwork" ${description}>
+        <span class="toothbrush-page toothbrush-page-product" aria-hidden="true"></span>
+        <span class="toothbrush-page toothbrush-page-brand" aria-hidden="true"></span>
+        <span class="toothbrush-page toothbrush-page-safety" aria-hidden="true"></span>
+        <span class="toothbrush-page toothbrush-page-bristles" aria-hidden="true"></span>
+      </div>`;
+    }
+    if (src === byKey.granule.image) {
+      return `<div class="reordered-artwork kakao-artwork" role="img" aria-label="${esc(alt)}">
+        <span class="kakao-slice kakao-slice-styling artwork-slice" aria-hidden="true"></span>
+        <span class="kakao-slice kakao-slice-ingredients artwork-slice" aria-hidden="true"></span>
+        <span class="kakao-slice kakao-slice-features artwork-slice" aria-hidden="true"></span>
+      </div>`;
+    }
+    return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`;
+  }
+  const image=(src,alt,caption='')=>`<div class="large-work">${projectArtwork(src,alt)}</div><p class="image-caption">${esc(caption)} <a href="${esc(src)}" data-enlarge>이미지 크게 보기 ↗</a></p>`;
   const section=(heading,body)=>`<section class="detail-section"><h2>${esc(heading)}</h2>${body}</section>`;
   const facts=items=>`<dl class="detail-facts">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${label==='기여도'?`<strong>${esc(value)}</strong>`:esc(value)}</dd></div>`).join('')}</dl>`;
-  const head=(category,heading,summary,periodLabel='')=>`<header class="detail-header"><span class="eyebrow">${esc(category)}</span><h1 id="detail-title" tabindex="-1">${esc(heading)}</h1>${periodLabel?`<p class="project-period">${esc(periodLabel)}</p>`:''}<p>${esc(plain(summary)).replace(/\n/g,'<br>')}</p></header>`;
-  function channelStudy(){const a=byKey.granuleOfficial,b=byKey.granule;return head('COMMERCE / CHANNEL DESIGN · 실무 프로젝트','채널이 달라지면, 디자인의 언어도 달라집니다.','덴클 그래뉼 치약을 공식몰과 카카오 선물하기에 맞춰 다르게 구성했습니다.\n제품을 충분히 검토하는 고객과 선물의 매력을 빠르게 판단하는 고객, 각각의 탐색 흐름에 맞춘 상세페이지입니다.')+facts([['프로젝트','덴클 그래뉼 치약 상세페이지'],['담당','정보 구조 · 비주얼 · 레이아웃 디자인'],['기여도',a.contribution]])+section('채널이 달라지면, 설득의 순서도 달라집니다.',`<div class="study-two"><article class="study-panel"><span class="eyebrow">01 / OFFICIAL STORE</span><h3>신뢰를 쌓아가는 꼼꼼한 페이지</h3><p>'가루 치약'이라는 낯선 고가 제품인 만큼, 고객에게 확신을 주는 것이 가장 중요했습니다.<br>화려함보다는 브랜드의 전문성이 돋보이도록 특허 기술과 성분 이야기를 깊이 있게 다뤘습니다.<br>고객이 차근차근 제품의 가치를 납득할 수 있도록 정보 중심의 긴 호흡으로 레이아웃을 설계했습니다.</p><img src="${a.image}" alt="덴클 공식몰 상세페이지 구성"><p class="image-caption"><a href="${a.image}" data-enlarge>공식몰 이미지 크게 보기 ↗</a></p></article><article class="study-panel"><span class="eyebrow">02 / KAKAO GIFT</span><h3>시선을 사로잡는 감성적인 페이지</h3><p>선물을 고를 때는 '얼마나 예쁘고 센스 있는지'가 우선입니다. 모바일에서 빠르게 스크롤하는 환경을 고려해 복잡한 텍스트는 과감히 덜어냈습니다. 대신, 고급스러운 패키지와 감각적인 분위기의 이미지를 상단에 집중 배치해, 짧은 시간 안에 선물의 매력을 직관적으로 느끼도록 구성했습니다.</p><img src="${b.image}" alt="덴클 카카오 선물하기 상세페이지 구성"><p class="image-caption"><a href="${b.image}" data-enlarge>선물하기 이미지 크게 보기 ↗</a></p></article></div>`)+section('같은 제품 정보를, 다른 우선순위로.',`<div class="change-points"><div><span>01 — INFORMATION</span><h3>정보의 깊이</h3><p>공식몰에서는 기술과 성분을 충분히 설명하고, 선물하기에서는 핵심 정보를 선별했습니다.</p></div><div><span>02 — VISUAL</span><h3>비주얼의 역할</h3><p>기술의 신뢰를 전달하는 정보형 구성과 선물의 매력을 보여주는 패키지 중심 구성을 구분했습니다.</p></div><div><span>03 — CONTEXT</span><h3>고객의 탐색 맥락</h3><p>제품을 검토하는 구매와 선물을 고르는 구매에 맞춰, 먼저 보여줄 내용을 달리했습니다.</p></div></div>`);}
-  function renewalStudy(){const w=byKey.connectKinloch;return head('FASHION / WEB DESIGN · 실무 프로젝트',names.connectKinloch,w.summary)+facts([['브랜드','커넥트킨록 / 원풍물산'],['담당','상세페이지 기획 · 텍스트 작성 · 디자인'],['기여도',w.contribution]])+section('제품을 충분히 볼 수 있는 화면으로.',`<p>분절된 구성과 좁은 여백을 정리하고, 착용 컷과 소재 디테일을 확대했습니다. 무엇을 먼저 보고 어떤 정보를 이어 읽을지에 집중했습니다.</p><div class="before-after-controls" role="group" aria-label="리뉴얼 전후 선택"><button type="button" data-comparison="after" aria-pressed="true">개선 후</button><button type="button" data-comparison="before" aria-pressed="false">개선 전</button></div><div class="large-work"><img id="renewal-image" src="${w.image}" alt="커넥트킨록 상세페이지 개선 후"></div><p class="image-caption"><a id="renewal-original" href="${w.image}" data-enlarge>선택한 이미지 크게 보기 ↗</a></p>`)+section('개선의 기준',`<div class="change-points"><div><span>01 — HIERARCHY</span><h3>착용 이미지 우선</h3><p>실루엣과 핏을 먼저 파악할 수 있도록 모델 착용 컷의 비중을 높였습니다.</p></div><div><span>02 — DETAIL</span><h3>소재를 더 선명하게</h3><p>질감과 제품 디테일을 충분한 크기로 배치해 이미지에서 정보를 읽도록 구성했습니다.</p></div><div><span>03 — RHYTHM</span><h3>읽는 순서 정리</h3><p>여백과 타이포그래피를 정돈해 이미지 감상에서 제품 정보 확인으로 자연스럽게 이어지도록 했습니다.</p></div></div>`);}
-  function fashionStudy(){return head('FASHION / CONTENT & PROMOTION · 실무 프로젝트','브랜드의 무드를 일상의 콘텐츠로','에든버러클럽의 클래식한 분위기를 SNS 스타일링 콘텐츠와 공식몰 시즌 프로모션에 적용했습니다. 콘텐츠의 목적에 맞춰 이미지와 메시지의 비중을 조정한 작업들을 함께 소개합니다.')+facts([['브랜드','에든버러클럽 / 원풍물산'],['담당','SNS 콘텐츠 · 공식몰 프로모션 배너'],['기여도',byKey.edinburghCardNews.contribution]])+['edinburghCardNews','edinburghEventInfo','summerBanner','seasonOffBanner'].map(key=>{const w=byKey[key];return section(names[key],`<p>${esc(w.summary)}</p>`+image(w.image,w.alt));}).join('');}
+  const detailCopy=value=>esc(plain(value))
+    .replace(/(확인할|살펴볼|파악할|이해할|읽을|비교할|선택할|볼|할) 수(?=\s|[.,]|$)/g,'$1&nbsp;수')
+    .replace(/\n/g,'<br>');
+  const head=(category,heading,summary,periodLabel='')=>`<header class="detail-header"><span class="eyebrow">${esc(category)}</span><h1 id="detail-title" tabindex="-1">${esc(heading)}</h1>${periodLabel?`<p class="project-period">${esc(periodLabel)}</p>`:''}<p>${detailCopy(summary)}</p></header>`;
+  function channelStudy() {
+    const official = byKey.granuleOfficial;
+    const gift = byKey.granule;
+    const panels = [
+      {
+        label: '01 / 공식몰',
+        heading: '제품을 충분히 살펴보는 구성',
+        description: '제품을 처음 접하는 고객이 특징을 파악할 수 있도록 사용 만족도와 성분·원료, 주요 기능을 중심으로 구성했습니다.',
+        image: official.image,
+        alt: '덴클 공식몰 상세페이지 구성',
+      },
+      {
+        label: '02 / 카카오 선물하기',
+        heading: '선물의 매력이 먼저 보이는 구성',
+        description: '패키지와 연출 이미지를 상단에 배치하고, 모바일에서 빠르게 읽을 수 있도록 핵심 정보만 간결하게 담았습니다.',
+        image: gift.image,
+        alt: '덴클 카카오 선물하기 상세페이지 구성',
+      },
+    ];
+    const comparison = panels.map(panel => `<article class="study-panel">
+      <span class="eyebrow">${esc(panel.label)}</span>
+      <h3>${esc(panel.heading)}</h3>
+      <p>${esc(panel.description)}</p>
+      ${projectArtwork(panel.image,panel.alt)}
+      <p class="image-caption"><a href="${esc(panel.image)}" data-enlarge>이미지 크게 보기 ↗</a></p>
+    </article>`).join('');
+
+    return head(
+      'COMMERCE / CHANNEL DESIGN · 실무 프로젝트',
+      channelTitle,
+      '덴클 그래뉼 치약을 공식몰과 카카오 선물하기의 구매 목적에 맞춰 각각 디자인했습니다.'
+    ) + facts([
+      ['프로젝트', '덴클 그래뉼 치약 상세페이지'],
+      ['담당', '정보 구조 · 비주얼 · 레이아웃 디자인'],
+      ['기여도', official.contribution],
+    ]) + section('채널별 상세페이지 비교', `<div class="study-two">${comparison}</div>`);
+  }
+
+  function corduroyStudy() {
+    const panels = [
+      {
+        state: 'after', label: '개선 후',
+        alt: '개선 후 상세페이지. 대표 착용 컷과 재킷 선택 옵션이 한 흐름으로 이어지고, 옵션별 착용 컷, 제품 디테일, 사이즈, 모델과 관리 정보를 차례로 배치한 구성.',
+      },
+      {
+        state: 'before', label: '개선 전',
+        alt: '개선 전 상세페이지. 긴 브랜드 인트로와 착용 컷 뒤에 재킷 선택 옵션과 상품 정보가 나오고, 제품 디테일, 착용 컷, 사이즈와 관리 정보가 이어지는 구성.',
+      },
+    ];
+    const points = [
+      ['실제 색감과 브랜드 무드', '기존 착용 컷은 명암이 강해 코듀로이의 실제 브라운 색감이 잘 드러나지 않았음.',
+        '브랜드 무드와 실제 색감이 잘 드러나도록 재촬영을 제안하고, 새 착용 컷으로 썸네일을 교체했습니다.'],
+      ['재킷 선택 옵션', '기존 상세페이지는 재킷 두 종류 중 하나를 고르는 세트 구성인지 알기 어려웠음.',
+        '재킷 택 1과 공통 팬츠 구성이 바로 보이도록 상세페이지 상단에 두 가지 조합을 나란히 배치했습니다.'],
+      ['상품 정보 순서', '인트로가 길어 상품 정보를 확인하기까지 오래 걸렸고, 그 과정에서 이탈 가능성이 높다고 판단했음. 상품마다 레이아웃도 달랐음.',
+        '옵션과 기본 정보를 앞에 두고, 착용 컷·디테일·사이즈 순으로 정리했습니다.'],
+    ];
+    return `<div class="corduroy-study">
+      <div class="corduroy-intro">
+        ${head('패션 · 웹·상세페이지', corduroyTitle,
+          '주문이 적고 재고가 많이 남은 이전 시즌 상품의 재촬영을 제안하고, 썸네일과 상세페이지를 리뉴얼했습니다.')}
+      </div>
+      <div class="corduroy-result-block">
+        <p class="corduroy-result"><strong>530%</strong><span>무신사 주문 건수 증가</span></p>
+        <p class="corduroy-basis">전년 동기 대비 · 같은 달 3개월 · MD 집계</p>
+        <p class="corduroy-role"><span>기여도</span><strong>재촬영 제안 · 썸네일 교체 · 상세페이지 구성 및 디자인</strong></p>
+      </div>
+      <div class="corduroy-art">
+        <div class="before-after-controls" role="group" aria-label="코듀로이 셋업 개선 전후 비교">
+          ${panels.map(({state, label}) => `<button type="button" data-corduroy-state="${state}" aria-pressed="${state === 'after'}" aria-controls="corduroy-${state}">${label}</button>`).join('')}
+        </div>
+        <p class="corduroy-flow"><strong>선택 옵션 위치</strong><span>인트로 뒤 → 대표 착용 컷 바로 아래</span></p>
+        ${panels.map(({state, alt}) => {
+          const src = `assets/corduroy-page-board-${state}.jpg`;
+          return `<div class="corduroy-sequence" id="corduroy-${state}"${state === 'before' ? ' hidden' : ''}>
+            <a class="corduroy-board" href="${src}" data-enlarge>
+              <img src="${src}" alt="${esc(alt)}" width="1600" height="1130" decoding="async">
+              <span>이미지 크게 보기 ↗</span>
+            </a>
+          </div>`;
+        }).join('')}
+      </div>
+      <section class="corduroy-notes" aria-labelledby="corduroy-notes-title">
+        <h2 id="corduroy-notes-title">개선 포인트</h2>
+        <ol>${points.map(([heading, before, change]) => `<li><h3>${esc(heading)}</h3><p>${detailCopy(before)}</p><span class="corduroy-change-arrow" aria-hidden="true">↓</span><p class="corduroy-change"><strong>${detailCopy(change)}</strong></p></li>`).join('')}</ol>
+        <section class="corduroy-method" aria-labelledby="corduroy-method-title">
+          <h3 id="corduroy-method-title">집계 기준</h3>
+          <p>이미지 교체 전후를 전년과 올해의 같은 달 3개월로 맞춰, 무신사 주문 건수 집계를 MD에게 요청했습니다.</p>
+          <p>두 기간 모두 별도 프로모션이나 광고를 집행하지 않았고, 판매가 차이도 미미했습니다.</p>
+        </section>
+      </section>
+    </div>`;
+  }
+  function renewalStudy() {
+    const w = byKey.connectKinloch;
+    return `<div class="renewal-spread">
+      <div class="renewal-copy">
+        ${head('패션 · 웹·상세페이지', names.connectKinloch, '착용 컷과 소재 정보가 먼저 읽히도록\n기존 상세페이지의 순서를 재구성했습니다.')}
+        ${facts([['기여도', w.contribution]])}
+        <section class="renewal-points"><h2>개선 포인트</h2>
+          <ul><li>착용 컷으로 제품의 핏을 먼저 소개</li><li>소재와 제품 디테일을 큰 이미지로 배치</li><li>사이즈와 관리 정보를 뒤에 모아 정리</li></ul>
+        </section>
+      </div>
+      <div class="renewal-art">
+        <div class="before-after-controls" role="group" aria-label="리뉴얼 전후 선택">
+          <button type="button" data-comparison="after" aria-pressed="true">개선 후</button>
+          <button type="button" data-comparison="before" aria-pressed="false">개선 전</button>
+        </div>
+        <div class="large-work"><img id="renewal-image" src="${esc(w.image)}" alt="커넥트킨록 상세페이지 개선 후"></div>
+        <p class="image-caption"><a id="renewal-original" href="${esc(w.image)}" data-enlarge>이미지 크게 보기 ↗</a></p>
+      </div>
+    </div>`;
+  }
+  function fashionStudy(){return head('FASHION / CONTENT & PROMOTION · 실무 프로젝트','브랜드의 무드를 일상의 콘텐츠로','SNS에서는 스타일링을, 공식몰 배너에서는 할인 정보를 앞세웠습니다. 두 채널에 에든버러클럽의 클래식한 분위기를 이어갔습니다.')+facts([['브랜드','에든버러클럽 / 원풍물산'],['담당','SNS 콘텐츠 · 공식몰 프로모션 배너'],['기여도',byKey.edinburghCardNews.contribution]])+['edinburghCardNews','edinburghEventInfo','summerBanner','seasonOffBanner'].map(key=>{const w=byKey[key];return section(names[key],`<p>${detailCopy(w.summary)}</p>`+image(w.image,w.alt));}).join('');}
   function packageStudy(){
     const w=byKey.denclePackage;
     const photoCredits={'assets/package-family.png':'eira.home_','assets/package-colors.png':'zni_home','assets/package-in-hand.png':'eira.home_'};
@@ -47,41 +286,199 @@
       section('작은 케이스에서, 대용량 단상자까지',`<p>개별 케이스는 제품명과 장식 그래픽을 길게 이어 배치하고, 측면에는 기능 설명을 정리했습니다. 대용량 단상자는 일러스트와 프레임을 중심에 두고 제품명과 특징을 주변에 구성했습니다.</p><div class="package-face-grid"><div class="package-face"><img src="assets/package-carton-clear.svg" alt="대용량 단상자 전면 그래픽" loading="lazy"></div><div class="package-copy"><span class="eyebrow">PACKAGE GRAPHICS</span><h3>형태는 달라도, 같은 디자인 언어로.</h3><p>개별 케이스에서는 긴 비례를 살리고, 단상자에서는 넓은 전면을 활용해 제품군의 인상을 전달했습니다.</p><p>후면과 측면의 기능 정보는 전면 그래픽과 구분해, 감상하는 면과 정보를 확인하는 면의 역할을 나눴습니다.</p><details class="package-drawings"><summary>패키지 전체 도안 보기 <span>＋</span></summary>${art('assets/package-case-art.png','개별 칫솔 케이스 전체 인쇄 도안','개별 케이스 인쇄 도안')}${art('assets/package-carton-art.png','대용량 단상자 전면 측면 후면 디자인','대용량 단상자 면별 디자인')}</details></div></div>`);
   }
   function hostStudy(){const w=byKey.hostPanel;const art=(src,alt,caption,cls='')=>`<figure class="host-art ${cls}"><a href="${src}" data-enlarge aria-label="${esc(alt)} 크게 보기"><img src="${src}" alt="${esc(alt)}" loading="lazy"></a><figcaption>${esc(caption)} <a href="${src}" data-enlarge>크게 보기 ↗</a></figcaption></figure>`;
-    return head('OFFLINE / LIVE COMMERCE · 실무 프로젝트',w.title,w.summary,w.periodLabel)+facts([['시청자','30~50대 주부층을 주요 타깃으로 설정'],['기여도',w.contribution],['관련 경험','연간 10회 이상 홈쇼핑 방송 시각물 제작 참여']])+section('방송 중 바로 읽히는 판넬',`<p>쇼호스트의 설명 흐름에 맞춰 한 장에 한 가지 정보를 담았습니다. 인증·제품 특징·검사 수치·구성과 혜택을 판넬별로 나누고, 방송 화면에서 보이는 크기와 대비를 우선했습니다.</p>${art('assets/lotte-panels-all.svg','롯데홈쇼핑 라이브 판넬 전체 15종','방송 판넬 전체 15종 · 이미지 클릭 시 확대','host-cover')}`)+section('방송 세트 VMD',`<p>제품 구성과 컬러를 고려해 방송용 디스플레이 시안을 구성했습니다. 아래 사진 두 장은 실제 홈쇼핑 스튜디오의 제품 진열 사례입니다.</p><div class="host-scene"><div class="host-scene-photos">${art('assets/lotte-studio-wide.png','덴클 홈쇼핑 스튜디오 전경','실제 스튜디오 전경','host-photo host-photo-wide')}${art('assets/lotte-studio-close.png','덴클 홈쇼핑 방송 중 제품 매대','방송 중 제품 진열','host-photo host-photo-close')}</div>${art('assets/lotte-vmd.png','덴클 홈쇼핑 제품 진열 VMD 시안','제품 진열 VMD 시안','host-vmd-overlay')}</div>`)+section('프로젝트 노트',`<div class="change-points">${w.notes.map(n=>`<div><h3>${esc(n.heading)}</h3><p>${esc(n.body)}</p></div>`).join('')}</div>`);
+    return head('OFFLINE / LIVE COMMERCE · 실무 프로젝트',w.title,w.summary,w.periodLabel)+facts([['시청자','30~50대 주부층을 주요 타깃으로 설정'],['기여도',w.contribution],['관련 경험','연간 10회 이상 홈쇼핑 방송 시각물 제작 참여']])+section('참여 방송 성과', `<p>${esc(w.broadcastResult)}</p>`)+section('방송 중 바로 읽히는 판넬',`<p>쇼호스트 설명 순서에 맞춰 판넬 한 장에 한 가지 정보를 담았습니다.<br>인증·제품 특징·혜택을 나누고, 검사 수치는 제공 자료를 사용했습니다.</p>${art('assets/lotte-panels-all.svg','롯데홈쇼핑 라이브 판넬 전체 15종','방송 판넬 전체 15종 · 이미지 클릭 시 확대','host-cover')}`)+section('방송 세트 VMD',`<p>제품 구성과 컬러에 맞춰 방송용 진열을 제안했습니다.</p><div class="host-scene"><div class="host-scene-photos">${art('assets/lotte-studio-wide.png','덴클 홈쇼핑 스튜디오 전경','실제 스튜디오 전경','host-photo host-photo-wide')}${art('assets/lotte-studio-close.png','덴클 홈쇼핑 방송 중 제품 매대','방송 중 제품 진열','host-photo host-photo-close')}</div>${art('assets/lotte-vmd.png','덴클 홈쇼핑 제품 진열 VMD 시안','제품 진열 VMD 시안','host-vmd-overlay')}</div>`)+section('프로젝트 노트',`<div class="change-points">${w.notes.map(n=>`<div><h3>${esc(n.heading)}</h3><p>${esc(n.body)}</p></div>`).join('')}</div>`);
   }
   function motiveStoneStudy(){
     const w=byKey.motiveStone;
     const art=(id,caption)=>`<figure class="motive-page"><a href="assets/motivestone-${id}.jpg" data-enlarge aria-label="${esc(caption)} 크게 보기"><img src="assets/motivestone-${id}.jpg" alt="${esc(caption)}" loading="lazy"></a><figcaption><span>${esc(caption)}</span><a href="assets/motivestone-${id}.jpg" data-enlarge>크게 보기 ↗</a></figcaption></figure>`;
     return head('DETAIL PAGE / 외주 프로젝트 · AI 활용',w.title,w.summary)+facts([['브랜드 / 의뢰사','모티브스톤 / 오뉴월스테이'],['기여도',w.contribution],['AI 활용','제품 연출컷 생성']])+
-      section('키치한 무드로 보여주는 미장재',`<p>제품을 전면에 보여주는 연출컷과 대비가 강한 타이포그래피로 첫인상을 만들고, 제품 특징과 사용 제안을 구분해 배치했습니다.</p><div class="motive-pages">${art(48,'제품 소개 · 체크포인트')}${art(49,'사용 제안 · 제품 라인업')}</div>`)+
+      section('키치한 무드로 보여주는 미장재',`<p>제품 연출컷을 전면에 두고, 제품 특징과 사용 제안을 나눠 배치했습니다.</p><div class="motive-pages">${art(48,'제품 소개 · 체크포인트')}${art(49,'사용 제안 · 제품 라인업')}</div>`)+
       section('시공 과정을 단계별로',`<p>가루 교반부터 작업까지, 제공받은 시공 이미지를 단계별 프레임에 배치해 컬러 설명과 연결했습니다.</p><div class="motive-pages motive-pages-single">${art(47,'컬러 안내 · 시공 과정')}</div>`)+
-      section('기능 정보를 읽기 쉽게',`<p>제공받은 인증 자료와 기능 설명은 제목, 체크 표시, 비교 이미지로 구분했습니다.</p><div class="motive-pages">${art(34,'안전성 · 인증 정보')}${art(35,'소재 특성 · 기능 설명')}</div>`)+
+      section('기능 정보를 읽기 쉽게',`<p>인증 자료는 체크리스트로, 기능은 비교 이미지로 정리했습니다.</p><div class="motive-pages">${art(34,'안전성 · 인증 정보')}${art(35,'소재 특성 · 기능 설명')}</div>`)+
       section('프로젝트 노트',`<div class="change-points">${w.notes.map(n=>`<div><h3>${esc(n.heading)}</h3><p>${esc(n.body)}</p></div>`).join('')}</div>`);
   }
-  function singleStudy(w){const personal=w.personal?'개인 프로젝트':'실무 프로젝트';let body=head(`${typeNames[w.type]||w.category} / ${personal}`,title(w),w.summary,w.periodLabel)+facts([['구분',w.category],['기여도',w.contribution],['프로젝트',personal+(w.type==='visual'?' · AI 생성 비주얼':'')]]);if(w.key==='pinkHaloTintLaunch'){body+=section('제품의 컬러가 기억되는 런칭 화면',`<p>색조 브랜드의 신상품 출시를 가정한 개인 프로젝트입니다. 틴트명, 컬러 라인업, 모델 이미지와 배너 레이아웃을 함께 구성했습니다. 모델 이미지는 AI를 활용해 제작했습니다.</p>`+image(w.image,w.alt,'가상 신제품 출시 시안 · 실제 브랜드 의뢰 또는 집행 성과를 의미하지 않습니다.'));body+=section('디자인 포인트',`<div class="change-points"><div><span>01 — COLOR</span><h3>제품과 무드의 연결</h3><p>핑크 톤과 글로시한 메이크업 이미지로 밝고 가벼운 제품 분위기를 표현했습니다.</p></div><div><span>02 — PRODUCT</span><h3>컬러 라인업 구성</h3><p>제품명과 발색 컬러를 한 화면에서 비교할 수 있도록 배치했습니다.</p></div><div><span>03 — LAYOUT</span><h3>출시 메시지의 우선순위</h3><p>모델 이미지, 제품명, 컬러 정보의 위계를 구분해 신상품의 인상을 전달했습니다.</p></div></div>`);}else{body+=w.sections?w.sections.map(s=>section(s.title,`<p>${esc(s.description)}</p><div class="ad-gallery">${s.images.map(a=>`<figure class="ad-artwork ${a.format==='square'?'ad-square':a.format==='narrow'?'ad-narrow':'ad-banner'}"><a href="${esc(a.image)}" data-enlarge aria-label="${esc(a.alt)} 크게 보기"><img src="${esc(a.image)}" alt="${esc(a.alt)}" loading="lazy"></a><figcaption>${esc(a.caption)}<a href="${esc(a.image)}" data-enlarge>이미지 크게 보기 ↗</a></figcaption></figure>`).join('')}</div>`)).join(''):w.events?w.events.map(e=>section('EVENT '+Number(e.number)+' · '+e.title,`<p>${esc(e.description)}</p>`+image(e.image,e.alt,'덴클 와디즈 펀딩 이벤트 페이지'))).join(''):section(w.comparisonLayout?'촬영 원본과 보정 결과':'디자인 결과',image(w.image,w.alt,w.personal?'개인 제작 시안 · AI 활용 범위는 아래 제작 내용에 기재했습니다.':''));const fields=w.notes.map(({heading,body})=>[heading,body]);body+=section('프로젝트 노트',`<div class="change-points">${fields.map(([k,v])=>`<div><h3>${esc(k)}</h3><p>${esc(plain(v))}</p></div>`).join('')}</div>`);}if(w.supplement){const s=w.supplement;body+=section(s.title,`<p>${esc(s.description)}</p>`+image(s.image,s.alt));}return body;}
-  function showProject(key){if(!byKey[key]&&!['channel','fashionContent'].includes(key)){if(dialog.open)closeVisual();return;}if(!dialog.open){returnFocus=document.activeElement;dialog.showModal();document.body.classList.add('modal-open');}const body=key==='motiveStone'?motiveStoneStudy():key==='denclePackage'?packageStudy():key==='hostPanel'?hostStudy():key==='channel'?channelStudy():key==='connectKinloch'?renewalStudy():key==='fashionContent'?fashionStudy():singleStudy(byKey[key]);content.innerHTML=`<article class="detail-wrap">${body}<div class="detail-end"><a href="#selected">← 대표 프로젝트로</a><a href="mailto:8403ss@naver.com">프로젝트 이야기 나누기 ↗</a></div></article>`;dialog.scrollTop=0;document.title=`${key==='channel'?'채널별 상세페이지':key==='fashionContent'?'패션 콘텐츠':title(byKey[key])} — 권혜지`;content.querySelector('h1').focus({preventScroll:true});content.querySelectorAll('[data-comparison]').forEach(b=>b.addEventListener('click',()=>{const before=b.dataset.comparison==='before';const w=byKey.connectKinloch;const img=document.getElementById('renewal-image');img.src=before?w.beforeImage:w.image;img.alt=`커넥트킨록 상세페이지 ${before?'개선 전':'개선 후'}`;document.getElementById('renewal-original').href=img.src;content.querySelectorAll('[data-comparison]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));}
-  function closeVisual(){if(viewer.open)viewer.close();dialog.close();document.body.classList.remove('modal-open');document.title='권혜지 — Web & Content Designer';returnFocus?.focus({preventScroll:true});}
-  function closeProject(){if(openedFromPage){history.back();}else{location.hash=returnHash;}openedFromPage=false;}
-  document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#project/"]');if(link&&!dialog.open){returnHash=location.hash&&!location.hash.startsWith('#project/')?location.hash:'#selected';openedFromPage=true;}});
-  function route(){if(location.hash.startsWith('#project/'))showProject(decodeURIComponent(location.hash.slice(9)));else if(dialog.open)closeVisual();}
-  document.getElementById('close-project').addEventListener('click',closeProject);dialog.addEventListener('cancel',e=>{e.preventDefault();closeProject();});window.addEventListener('hashchange',route);route();
+  function singleStudy(w){const personal=w.personal?'개인 프로젝트':'실무 프로젝트';let body=head(`${typeNames[w.type]||w.category} / ${personal}`,title(w),w.summary,w.periodLabel)+facts([['구분',w.category],['기여도',w.contribution],['프로젝트',personal+(w.type==='visual'?' · AI 생성 비주얼':'')]]);if(w.key==='pinkHaloTintLaunch'){body+=section('제품의 컬러가 기억되는 런칭 화면',`<p>틴트명과 컬러 라인업을 직접 기획하고, AI로 모델 이미지를 제작했습니다.</p>`+image(w.image,w.alt,'가상 신제품 출시 시안 · 실제 브랜드 의뢰 또는 집행 성과를 의미하지 않습니다.'));body+=section('디자인 포인트',`<div class="change-points"><div><span>01 — COLOR</span><h3>제품과 무드의 연결</h3><p>핑크 톤과 글로시한 메이크업 이미지로 밝고 가벼운 제품 분위기를 표현했습니다.</p></div><div><span>02 — PRODUCT</span><h3>컬러 라인업 구성</h3><p>제품명과 발색 컬러를 한 화면에서 비교할 수 있도록 배치했습니다.</p></div><div><span>03 — LAYOUT</span><h3>출시 메시지의 우선순위</h3><p>모델 이미지, 제품명, 컬러 정보의 위계를 구분해 신상품의 인상을 전달했습니다.</p></div></div>`);}else{body+=w.sections?w.sections.map(s=>section(s.title,`<p>${detailCopy(s.description)}</p><div class="ad-gallery">${s.images.map(a=>`<figure class="ad-artwork ${a.format==='square'?'ad-square':a.format==='narrow'?'ad-narrow':'ad-banner'}"><a href="${esc(a.image)}" data-enlarge aria-label="${esc(a.alt)} 크게 보기"><img src="${esc(a.image)}" alt="${esc(a.alt)}" loading="lazy"></a><figcaption>${esc(a.caption)}<a href="${esc(a.image)}" data-enlarge>이미지 크게 보기 ↗</a></figcaption></figure>`).join('')}</div>`)).join(''):w.events?w.events.map(e=>section('EVENT '+Number(e.number)+' · '+e.title,`<p>${detailCopy(e.description)}</p>`+image(e.image,e.alt))).join(''):section(w.comparisonLayout?'촬영 원본과 보정 결과':'디자인 결과',image(w.image,w.alt,w.personal?'개인 제작 시안 · AI 활용 범위는 아래 제작 내용에 기재했습니다.':''));const fields=w.notes.filter(({heading,body})=>heading!=='기여도'||body!==w.contribution).map(({heading,body})=>[heading,body]);if(fields.length)body+=section('프로젝트 노트',`<div class="change-points">${fields.map(([k,v])=>`<div><h3>${esc(k)}</h3><p>${detailCopy(v)}</p></div>`).join('')}</div>`);}if(w.supplement){const s=w.supplement;body+=section(s.title,`<p>${detailCopy(s.description)}</p>`+image(s.image,s.alt));}return body;}
 
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  if('IntersectionObserver' in window&&!reduced.matches){document.documentElement.classList.add('motion-ready');const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target);}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));}
-  const reel=document.querySelector('.work-reel'),intro=document.querySelector('.intro-scene');
-  const tracks=[...document.querySelectorAll('.reel-track')],copyLines=[...document.querySelectorAll('.scroll-copy span')],stackCards=[...document.querySelectorAll('.rolling-project')];
-  let ticking=false;
-  const clamp=n=>Math.min(1,Math.max(0,n));
-  function updateScroll(){
-    const vh=window.innerHeight;
-    const reelProgress=clamp((vh-reel.getBoundingClientRect().top)/(vh+reel.offsetHeight));
-    tracks.forEach((track,i)=>track.style.setProperty('--reel-x',(reduced.matches?0:(reelProgress-.5)*(i?-220:220))+'px'));
-    const introProgress=clamp(-intro.getBoundingClientRect().top/Math.max(1,intro.offsetHeight-intro.querySelector('.intro-sticky').offsetHeight));
-    copyLines.forEach((line,i)=>line.style.setProperty('--line-opacity',reduced.matches?1:.26+.74*clamp((introProgress*copyLines.length-i+1))));
-    const stackEnabled=!reduced.matches&&vh>=720&&innerWidth>=700;
-    stackCards.forEach((card,i)=>{const next=stackCards[i+1];const progress=next?clamp((vh-next.getBoundingClientRect().top)/(vh-80)):0;card.style.setProperty('--stack-scale',stackEnabled?1-progress*.045:1);card.style.setProperty('--stack-shade',stackEnabled?1-progress*.05:1);});
-    ticking=false;
+  const homeHash = '#home';
+  const sections = [...document.querySelectorAll('[data-view]')];
+  const viewByHash = {
+    '#archive': 'work', '#selected': 'work', '#profile': 'about',
+    '#resume': 'resume', '#improvements': 'improvements',
+  };
+  const openers = new Map();
+  let activeHash = '';
+  let activeParent = '';
+  let activeSection = null;
+  let backPending = false;
+
+  function showSection(name) {
+    activeSection = sections.find(section => section.dataset.view === name);
+    for (const section of sections) section.hidden = section !== activeSection;
   }
-  function queueScroll(){if(!ticking){requestAnimationFrame(updateScroll);ticking=true;}}
-  reduced.addEventListener('change',queueScroll);window.addEventListener('scroll',queueScroll,{passive:true});window.addEventListener('resize',queueScroll);updateScroll();
+
+  function defaultParent(hash) {
+    if (hash === '#project/corduroyRenewal') return '#improvements';
+    if (hash.startsWith('#project/') || hash === '#improvements') return '#archive';
+    return homeHash;
+  }
+
+  function rememberScroll() {
+    history.replaceState({ ...history.state, portfolioScroll: window.scrollY }, '');
+  }
+
+  function closeWindow() {
+    if (viewer.open) {
+      viewer.close();
+      return;
+    }
+    if (backPending || (!dialog.open && !activeSection?.matches('.desktop-window'))) return;
+    if (activeParent) {
+      rememberScroll();
+      backPending = true;
+      history.back();
+    } else {
+      history.replaceState(null, '', defaultParent(activeHash));
+      route(true);
+    }
+  }
+
+  function renderProject(key, projectSource) {
+    const w = byKey[key];
+    const studies = {
+      motiveStone: motiveStoneStudy, denclePackage: packageStudy, hostPanel: hostStudy,
+      channel: channelStudy, connectKinloch: renewalStudy, fashionContent: fashionStudy,
+      corduroyRenewal: corduroyStudy,
+    };
+    const study = Object.hasOwn(studies,key) ? studies[key] : null;
+    if (!Object.hasOwn(byKey,key) && !study) return false;
+    const body = study ? study() : singleStudy(w);
+    const sourceLabel = { '#home': '포트폴리오 홈', '#improvements': '성과·개선 사례' };
+    content.innerHTML = `<article class="detail-wrap">${body}<div class="detail-end"><a data-close-project href="${esc(projectSource)}">← ${sourceLabel[projectSource] || '작업 목록'}</a><a href="mailto:8403ss@naver.com">문의하기 ↗</a></div></article>`;
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add('modal-open');
+    content.scrollTop = 0;
+    const caseTitles = { channel: channelTitle, fashionContent: '에든버러클럽 SNS·시즌 프로모션', corduroyRenewal: corduroyTitle };
+    document.title = (caseTitles[key] || title(w)) + ' — 권혜지';
+    content.querySelector('h1').focus({preventScroll:true});
+    return true;
+  }
+
+  content.addEventListener('click', event => {
+    const stateButton = event.target.closest('[data-corduroy-state]');
+    if (stateButton) {
+      const art = stateButton.closest('.corduroy-art');
+      for (const item of art.querySelectorAll('[data-corduroy-state]')) {
+        item.setAttribute('aria-pressed', String(item === stateButton));
+        document.getElementById(item.getAttribute('aria-controls')).hidden = item !== stateButton;
+      }
+      return;
+    }
+    const button = event.target.closest('[data-comparison]');
+    if (!button) return;
+    const before = button.dataset.comparison === 'before';
+    const work = byKey.connectKinloch;
+    const img = document.getElementById('renewal-image');
+    img.src = before ? work.beforeImage : work.image;
+    img.alt = '커넥트킨록 상세페이지 ' + (before ? '개선 전' : '개선 후');
+    document.getElementById('renewal-original').href = img.src;
+    for (const item of content.querySelectorAll('[data-comparison]')) {
+      item.setAttribute('aria-pressed', String(item === button));
+    }
+  });
+
+  function route(focus = false) {
+    backPending = false;
+    let hash = location.hash || homeHash;
+    if (hash === activeHash) return;
+
+    const returning = activeParent === hash;
+    activeHash = hash;
+    activeParent = history.state?.portfolioParent || '';
+    if (hash.startsWith('#project/')) {
+      const projectSource = activeParent || defaultParent(hash);
+      showSection(projectSource === homeHash ? 'home' : viewByHash[projectSource] || 'work');
+      if (renderProject(hash.slice('#project/'.length), projectSource)) return;
+      history.replaceState(null, '', '#archive');
+      activeHash = hash = '#archive';
+      activeParent = '';
+    }
+
+    if (viewer.open) viewer.close();
+    if (dialog.open) dialog.close();
+    document.body.classList.remove('modal-open');
+    showSection(viewByHash[hash] || 'home');
+    document.title = '권혜지 — Web & Content Designer';
+
+    if (focus) {
+      window.scrollTo(0, history.state?.portfolioScroll || 0);
+      const opener = returning ? openers.get(hash) : null;
+      const focusTarget = opener?.getClientRects().length ? opener : activeSection.querySelector('h1');
+      focusTarget.focus({preventScroll:true});
+    }
+  }
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    if (link.matches('.desktop-window .window-bar .window-control, [data-close-project]')) {
+      event.preventDefault();
+      closeWindow();
+      return;
+    }
+
+    const next = link.getAttribute('href');
+    if (next !== homeHash && !Object.hasOwn(viewByHash, next) && !next.startsWith('#project/')) return;
+    event.preventDefault();
+    if (next === activeHash) return;
+    rememberScroll();
+    openers.set(activeHash, link);
+    history.pushState({portfolioParent: activeHash}, '', next);
+    route(true);
+  });
+
+  function topWindow() {
+    if (viewer.open) return viewer;
+    if (dialog.open) return dialog;
+    return activeSection?.matches('.desktop-window') ? activeSection : null;
+  }
+
+  function onWindowBackdrop(layer, event) {
+    if (layer === viewer && event.target.matches(".image-viewer-canvas, .viewer-art")) return true;
+    if (layer === dialog || layer === viewer) {
+      if (event.target !== layer) return false;
+      const bounds = layer.getBoundingClientRect();
+      return event.clientX < bounds.left || event.clientX >= bounds.right ||
+        event.clientY < bounds.top || event.clientY >= bounds.bottom;
+    }
+    return !layer.contains(event.target) &&
+      !event.target.closest('a, button, input, select, textarea, label, [contenteditable], [role="button"]');
+  }
+
+  let pressedBackdrop = null;
+  document.addEventListener('pointerdown', event => {
+    const layer = topWindow();
+    pressedBackdrop = event.button === 0 && event.isPrimary && layer && onWindowBackdrop(layer, event) ? layer : null;
+  });
+  document.addEventListener('pointercancel', () => { pressedBackdrop = null; });
+  document.addEventListener('click', event => {
+    const layer = pressedBackdrop;
+    pressedBackdrop = null;
+    if (!event.defaultPrevented && event.detail > 0 && layer && layer === topWindow() && onWindowBackdrop(layer, event)) {
+      closeWindow();
+    }
+  });
+
+  document.getElementById('close-project').addEventListener('click', closeWindow);
+  document.getElementById('dismiss-project').addEventListener('click', closeWindow);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); closeWindow(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && !viewer.open && !dialog.open && topWindow()) {
+      event.preventDefault();
+      closeWindow();
+    }
+  });
+  history.scrollRestoration = 'manual';
+  window.addEventListener('hashchange', () => route(true));
+  route();
 })();
