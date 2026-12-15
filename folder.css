@@ -28,12 +28,12 @@ button { font: inherit; }
 .desktop-footer { justify-content: space-between; padding-block: 17px; }
 .desktop-footer a:hover, .desktop-header a:hover, .window-secondary:hover, .evidence-case a:hover { color: var(--blue); }
 .desktop-main { display: flex; flex: 1; flex-direction: column; }
-.desktop-home { flex: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3.5svh, 32px); padding: clamp(32px, calc(30svh - 138px), 116px) 24px 34px; }
+.desktop-home { flex: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(26px, calc(3.5svh + 8px), 40px); padding: clamp(32px, calc(30svh - 138px), 116px) 24px 34px; }
 .desktop-intro { width: min(100%, 840px); text-align: center; }
 .desktop-intro h1 { width: fit-content; margin: 0 auto clamp(18px, 2.7svh, 25px); scale: 1.1; font-size: clamp(52px, 5.25vw, 85px); font-weight: 820; line-height: .92; letter-spacing: -.045em; }
 .desktop-intro h1 span { display: block; }
 .desktop-intro h1 span + span { margin-top: .06em; color: var(--blue); font-size: .88em; }
-.desktop-intro p { max-width: 38em; margin: 0 auto; color: #414955; font-size: clamp(15px, 1.05vw, 16px); font-weight: 520; line-height: 1.55; word-break: keep-all; }
+.desktop-intro p { max-width: 38em; margin: 0 auto; color: #414955; font-size: clamp(15.75px, 1.1025vw, 16.8px); font-weight: 520; line-height: 1.55; word-break: keep-all; }
 .desktop-icons { display: grid; grid-template-columns: repeat(3, minmax(0, 136px)); gap: clamp(18px, 2.65vw, 40px); text-align: center; }
 .desktop-icon { display: flex; flex-direction: column; align-items: center; padding: 12px 6px; border-radius: 10px; }
 .desktop-icon strong { margin-top: 8px; font-size: 16px; line-height: 1.3; font-weight: 650; }
@@ -196,8 +196,8 @@ button { font: inherit; }
   .desktop-header { min-height: 55px; gap: 8px; }
   .desktop-footer { gap: 7px 16px; }
   .desktop-intro h1 { font-size: clamp(44px, 13.3vw, 68px); }
-  .desktop-intro p { max-width: 21em; font-size: 15px; }
-  .desktop-home { gap: 26px; padding: clamp(32px, 7svh, 50px) clamp(4px, calc(15vw - 48px), 12px) 32px; }
+  .desktop-intro p { max-width: 21em; font-size: 15.75px; }
+  .desktop-home { gap: 34px; padding: clamp(32px, 7svh, 50px) clamp(4px, calc(15vw - 48px), 12px) 32px; }
   .desktop-icons { width: 100%; gap: 4px; grid-template-columns: repeat(3, minmax(0,1fr)); }
   .desktop-icon { padding-inline: 0; }
   .desktop-icon strong { font-size: 16px; margin-top: 3px; }
@@ -227,7 +227,7 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .desktop .icon-art, .window-secondary { transition: none; }
 }
-.desktop-intro .home-evidence { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 15px; font-weight: 650; text-decoration: underline; text-decoration-color: #a3aabe; text-underline-offset: 3px; }
+.desktop-intro .home-evidence { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 15.75px; font-weight: 650; text-decoration: underline; text-decoration-color: #a3aabe; text-underline-offset: 3px; }
 .desktop-intro .home-evidence:hover { color: var(--blue); text-decoration-color: var(--blue); }
 /* The original composite is 2200 × 1650. Move the three intact strips;
    the two overlapping styling and package images stay together. */
