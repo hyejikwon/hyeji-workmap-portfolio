@@ -999,5 +999,27 @@ window.PORTFOLIO_WORKS = [
         "body": "색조 제품 무드컷과 캠페인 참고 이미지"
       }
     ]
+  },
+  {
+    "key": "andarFestival",
+    "type": "event",
+    "category": "프로모션 키비주얼",
+    "title": "안다르 11주년 브랜드 페스티벌 키비주얼",
+    "image": "assets/andar-festival-pc.jpg",
+    "mobileImage": "assets/andar-festival-mo.jpg",
+    "alt": "안다르 11주년 브랜드 페스티벌 PC 키비주얼",
+    "summary": "11주년을 기념하는 케이크와 입체적인 숫자 그래픽으로 축제의 분위기를 표현했습니다.\nPC와 모바일의 화면 비율에 맞춰 할인 메시지와 행사 정보를 배치했습니다.",
+    "personal": true,
+    "contribution": "키비주얼 디자인·PC·MO 제작 100%",
+    "notes": [
+      {
+        "heading": "키비주얼",
+        "body": "따뜻한 오렌지 컬러와 섬세한 질감, 투명한 숫자 그래픽에 케이크 라인 드로잉을 더했습니다."
+      },
+      {
+        "heading": "PC·MO 레이아웃",
+        "body": "PC는 가로 여백을 살려 중앙에 시선을 모으고, 모바일은 주요 그래픽과 행사 정보를 화면 비율에 맞춰 재배치했습니다."
+      }
+    ]
   }
 ];

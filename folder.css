@@ -356,3 +356,21 @@ button { font: inherit; }
 @media (max-width: 850px) {
   .corduroy-study { grid-template: "intro" "result" "art" "notes" / minmax(0, 1fr); gap: 21px; }
 }
+
+/* Andar PC and mobile promotion artwork */
+.andar-thumbnail { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); align-items: center; gap: 12px; width: min(96%, 530px); }
+.work-thumb .andar-thumbnail img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 3px 9px #19233224; }
+.andar-visual-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 21.9%); gap: 24px; align-items: start; max-width: 1120px; margin-inline: auto; }
+#project-dialog .andar-showcase { margin-top: 28px; }
+.andar-visual { margin: 0; min-width: 0; }
+.andar-visual > figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 13px; }
+.andar-visual > figcaption strong { color: var(--ink); font-size: 15px; font-weight: 650; }
+.andar-visual > a { display: block; cursor: zoom-in; }
+.andar-visual img { width: 100%; height: auto; display: block; border-radius: 7px; }
+.andar-visual .image-caption { margin-top: 9px; }
+.andar-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+  .andar-visual-pair, .andar-notes { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .andar-visual:nth-child(2) { width: min(100%, 390px); margin-inline: auto; }
+  .andar-thumbnail { gap: 6px; }
+}

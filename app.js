@@ -18,7 +18,7 @@
   const fashionKeys = new Set([
     'corduroyRenewal', 'connectKinloch', 'edinburghClub', 'fashionContent', 'edinburghCardNews',
     'edinburghEventInfo', 'kinlochMoodBoard', 'influencerSponsorship', 'summerBanner',
-    'seasonOffBanner', 'chuseokBigSale', 'edinburghCompanyDeck',
+    'seasonOffBanner', 'chuseokBigSale', 'edinburghCompanyDeck', 'andarFestival',
     'connectKinlochProposal', 'visualAi01', 'visualAi02', 'visualAi03',
     'visualAi04', 'visualAi05', 'visualAi06',
   ]);
@@ -37,7 +37,7 @@
   ];
   const highlights = [
     'corduroyRenewal', 'channel', 'fashionContent', 'pinkHaloTintLaunch',
-    'visualAi01', 'connectKinloch', 'wadizFunding', 'denclePackage', 'dencleAds',
+    'visualAi01', 'connectKinloch', 'andarFestival', 'wadizFunding', 'denclePackage', 'dencleAds',
   ];
   const catalog = [...works, ...caseStudies];
   const catalogByKey = Object.fromEntries(catalog.map(work => [work.key, work]));
@@ -78,7 +78,7 @@
     grid.innerHTML = visible.map((work, index) => {
       const heading = work.key === 'pinkHaloTintLaunch' ? 'Pink Halo 틴트 런칭 비주얼' : title(work);
       return `<a class="work-card" href="#project/${esc(work.key)}">
-        <div class="work-thumb">${work.key === 'toothbrushGlobal' ? projectArtwork(work.image, '') : `<img src="${esc(work.image)}" alt="" loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async">`}</div>
+        <div class="work-thumb">${work.key === 'toothbrushGlobal' ? projectArtwork(work.image, '') : work.key === 'andarFestival' ? andarThumbnail(work) : `<img src="${esc(work.image)}" alt="" loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async">`}</div>
         <h2>${esc(heading)} <span aria-hidden="true">↗</span></h2>
         <p>${esc(sectorNames[sectorOf(work)])} · ${esc(workCaption(work))}</p>
       </a>`;
@@ -288,6 +288,22 @@
   function hostStudy(){const w=byKey.hostPanel;const art=(src,alt,caption,cls='')=>`<figure class="host-art ${cls}"><a href="${src}" data-enlarge aria-label="${esc(alt)} 크게 보기"><img src="${src}" alt="${esc(alt)}" loading="lazy"></a><figcaption>${esc(caption)} <a href="${src}" data-enlarge>크게 보기 ↗</a></figcaption></figure>`;
     return head('OFFLINE / LIVE COMMERCE · 실무 프로젝트',w.title,w.summary,w.periodLabel)+facts([['시청자','30~50대 주부층을 주요 타깃으로 설정'],['기여도',w.contribution],['관련 경험','연간 10회 이상 홈쇼핑 방송 시각물 제작 참여']])+section('참여 방송 성과', `<p>${esc(w.broadcastResult)}</p>`)+section('방송 중 바로 읽히는 판넬',`<p>쇼호스트 설명 순서에 맞춰 판넬 한 장에 한 가지 정보를 담았습니다.<br>인증·제품 특징·혜택을 나누고, 검사 수치는 제공 자료를 사용했습니다.</p>${art('assets/lotte-panels-all.svg','롯데홈쇼핑 라이브 판넬 전체 15종','방송 판넬 전체 15종 · 이미지 클릭 시 확대','host-cover')}`)+section('방송 세트 VMD',`<p>제품 구성과 컬러에 맞춰 방송용 진열을 제안했습니다.</p><div class="host-scene"><div class="host-scene-photos">${art('assets/lotte-studio-wide.png','덴클 홈쇼핑 스튜디오 전경','실제 스튜디오 전경','host-photo host-photo-wide')}${art('assets/lotte-studio-close.png','덴클 홈쇼핑 방송 중 제품 매대','방송 중 제품 진열','host-photo host-photo-close')}</div>${art('assets/lotte-vmd.png','덴클 홈쇼핑 제품 진열 VMD 시안','제품 진열 VMD 시안','host-vmd-overlay')}</div>`)+section('프로젝트 노트',`<div class="change-points">${w.notes.map(n=>`<div><h3>${esc(n.heading)}</h3><p>${esc(n.body)}</p></div>`).join('')}</div>`);
   }
+  function andarThumbnail(work) {
+    return `<div class="andar-thumbnail"><img src="${esc(work.image)}" alt="" loading="lazy" decoding="async"><img src="${esc(work.mobileImage)}" alt="" loading="lazy" decoding="async"></div>`;
+  }
+
+  function andarFestivalStudy() {
+    const work = byKey.andarFestival;
+    const visuals = [
+      { src: work.image, label: 'PC', dimensions: '2000 × 750', alt: work.alt },
+      { src: work.mobileImage, label: 'MO', dimensions: '1000 × 1300', alt: '안다르 11주년 브랜드 페스티벌 모바일 키비주얼' },
+    ];
+    return head('PROMOTION / 개인 프로젝트 · 콘셉트 시안', title(work), work.summary)
+      + facts([['프로젝트', '개인 프로젝트 · 프로모션 콘셉트 시안'], ['제작 범위', '브랜드 페스티벌 키비주얼 · PC·MO'], ['기여도', work.contribution]])
+      + `<section class="detail-section andar-showcase" aria-label="PC 및 모바일 키비주얼"><div class="andar-visual-pair">${visuals.map(visual => `<figure class="andar-visual"><figcaption><strong>${visual.label}</strong><span>${visual.dimensions}</span></figcaption><a href="${esc(visual.src)}" data-enlarge aria-label="${esc(visual.alt)} 크게 보기"><img src="${esc(visual.src)}" alt="${esc(visual.alt)}" decoding="async"></a><p class="image-caption"><a href="${esc(visual.src)}" data-enlarge>이미지 크게 보기 ↗</a></p></figure>`).join('')}</div></section>`
+      + section('디자인 포인트', `<div class="change-points andar-notes">${work.notes.map(note => `<div><h3>${esc(note.heading)}</h3><p>${detailCopy(note.body)}</p></div>`).join('')}</div>`);
+  }
+
   function motiveStoneStudy(){
     const w=byKey.motiveStone;
     const art=(id,caption)=>`<figure class="motive-page"><a href="assets/motivestone-${id}.jpg" data-enlarge aria-label="${esc(caption)} 크게 보기"><img src="assets/motivestone-${id}.jpg" alt="${esc(caption)}" loading="lazy"></a><figcaption><span>${esc(caption)}</span><a href="assets/motivestone-${id}.jpg" data-enlarge>크게 보기 ↗</a></figcaption></figure>`;
@@ -345,7 +361,7 @@
   function renderProject(key, projectSource) {
     const w = byKey[key];
     const studies = {
-      motiveStone: motiveStoneStudy, denclePackage: packageStudy, hostPanel: hostStudy,
+      andarFestival: andarFestivalStudy, motiveStone: motiveStoneStudy, denclePackage: packageStudy, hostPanel: hostStudy,
       channel: channelStudy, connectKinloch: renewalStudy, fashionContent: fashionStudy,
       corduroyRenewal: corduroyStudy,
     };
