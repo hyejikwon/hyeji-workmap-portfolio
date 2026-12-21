@@ -186,6 +186,87 @@
     .replace(/(확인할|살펴볼|파악할|이해할|읽을|비교할|선택할|볼|할) 수(?=\s|[.,]|$)/g,'$1&nbsp;수')
     .replace(/\n/g,'<br>');
   const head=(category,heading,summary,periodLabel='')=>`<header class="detail-header"><span class="eyebrow">${esc(category)}</span><h1 id="detail-title" tabindex="-1">${esc(heading)}</h1>${periodLabel?`<p class="project-period">${esc(periodLabel)}</p>`:''}<p>${detailCopy(summary)}</p></header>`;
+  const performanceCases = {
+    corduroyRenewal: {
+      category: '패션 · 상세페이지 리뉴얼',
+      title: corduroyTitle,
+      summary: '재고가 많이 남은 이전 시즌 상품의 재촬영 및 상세페이지 리뉴얼',
+      metrics: [{ value: '+530', unit: '%', label: '무신사 주문 건수 증가', basis: '전년 동기 3개월 비교 · MD 집계' }],
+      contribution: '재촬영 제안 · 썸네일 교체 · 상세페이지 구성 및 디자인',
+      note: '두 비교 기간 모두 별도 광고·프로모션 미진행 · 판매가 차이 미미',
+      visuals: [
+        { label: 'BEFORE', sublabel: '개선 전', image: 'assets/corduroy-page-board-before.jpg', caption: '색감 차이 · 긴 인트로 · 모호한 선택 옵션', alt: '코듀로이 셋업 기존 상세페이지', state: 'before' },
+        { label: 'AFTER', sublabel: '개선 후', image: 'assets/corduroy-page-board-after.jpg', caption: '재촬영 · 선택 옵션 상단 배치 · 정보 순서 통일', alt: '코듀로이 셋업 리뉴얼 상세페이지', state: 'after' },
+      ],
+    },
+    connectKinloch: {
+      category: '패션 · 상세페이지 리뉴얼',
+      title: names.connectKinloch,
+      summary: '상품별로 달랐던 레이아웃과 정보 순서 통일',
+      metrics: [{ value: '1,015', unit: '건', label: '멀티 브랜드 상품 상세페이지 전수 검수', basis: '관련 업무 성과' }],
+      contribution: byKey.connectKinloch.contribution,
+      visuals: [
+        { label: 'BEFORE', sublabel: '기존 구성 예시', image: byKey.connectKinloch.beforeImage, caption: '상품마다 차이가 있는 정보 배치', alt: '커넥트킨록 기존 상세페이지 레이아웃 예시', state: 'before' },
+        { label: 'AFTER', sublabel: '리뉴얼 구성 예시', image: byKey.connectKinloch.image, caption: '착용 컷 → 소재·디테일 → 사이즈 순으로 정리', alt: '커넥트킨록 리뉴얼 레이아웃 예시', state: 'after' },
+      ],
+    },
+    channel: {
+      category: '커머스 · 채널별 디자인',
+      title: channelTitle,
+      summary: '덴클 그래뉼 치약의 채널별 구매 목적을 반영한 디자인',
+      metrics: [{ value: '2', unit: '종', label: '채널별 맞춤 상세페이지 제작' }],
+      contribution: byKey.granuleOfficial.contribution,
+      visuals: [
+        { label: 'OFFICIAL STORE', sublabel: '공식몰', image: byKey.granuleOfficial.image, caption: '처음 접하는 고객을 위한 만족도·성분·기능 중심 구성', alt: '덴클 그래뉼 치약 공식몰 상세페이지' },
+        { label: 'KAKAO GIFT', sublabel: '카카오 선물하기', image: byKey.granule.image, caption: '패키지 연출 이미지 상단 배치 · 모바일에 맞춘 정보 압축', alt: '덴클 그래뉼 치약 카카오 선물하기 상세페이지' },
+      ],
+    },
+    hostPanel: {
+      category: '오프라인 · 홈쇼핑',
+      title: byKey.hostPanel.title,
+      summary: '홈쇼핑 실방송 판넬 및 제품 진열 디자인',
+      metrics: [
+        { value: '10', unit: '회+', label: '연간 시각물 제작 참여' },
+        { value: '1', unit: '위', label: '참여 방송 동시간대 시청률' },
+        { value: '품절', unit: '', label: '참여 론칭 방송' },
+      ],
+      contribution: byKey.hostPanel.contribution,
+      visuals: [
+        { label: 'DESIGN', sublabel: '라이브 판넬', image: 'assets/lotte-panels-all.svg', caption: '방송 판넬 디자인 전체 15종', alt: '롯데홈쇼핑 라이브 판넬 디자인 15종' },
+        { label: 'ON AIR', sublabel: '실제 스튜디오', image: 'assets/lotte-studio-close.png', caption: '실제 방송 제품 진열 VMD', alt: '덴클 홈쇼핑 실제 방송 스튜디오 제품 진열' },
+      ],
+    },
+  };
+
+  function performanceStudy(key) {
+    const item = performanceCases[key];
+    return `<div class="performance-project">
+      ${head(item.category, item.title, item.summary)}
+      <div class="performance-project-metrics${item.metrics.length > 1 ? ' performance-project-metrics-multiple' : ''}">
+        ${item.metrics.map(metric => `<div class="performance-project-metric">
+          <strong>${esc(metric.value)}<span>${esc(metric.unit)}</span></strong>
+          <div class="performance-metric-copy">
+            <h2>${esc(metric.label)}</h2>
+            ${metric.basis ? `<p>${esc(metric.basis)}</p>` : ''}
+          </div>
+        </div>`).join('')}
+      </div>
+      <div class="performance-project-pair${key === 'corduroyRenewal' ? ' performance-project-pair-corduroy' : ''}">
+        ${item.visuals.map(visual => `<figure class="performance-project-figure${visual.state ? ' performance-project-' + visual.state : ''}">
+          <figcaption><strong>${esc(visual.label)}</strong><span>${esc(visual.sublabel)}</span></figcaption>
+          <a class="performance-project-image" href="${esc(visual.image)}" data-enlarge aria-label="${esc(visual.alt)} 크게 보기">
+            <div class="performance-project-artwork">${projectArtwork(visual.image, visual.alt)}</div>
+            <span class="performance-project-caption"><span>${esc(visual.caption)}</span><span class="performance-project-enlarge">크게 보기 ↗</span></span>
+          </a>
+        </figure>`).join('')}
+      </div>
+      <div class="performance-project-meta">
+        <p><span>기여도</span> <strong>${esc(item.contribution)}</strong></p>
+        ${item.note ? `<p><span>집계 조건</span> ${esc(item.note)}</p>` : ''}
+      </div>
+    </div>`;
+  }
+
   function channelStudy() {
     const official = byKey.granuleOfficial;
     const gift = byKey.granule;
@@ -393,7 +474,8 @@
     };
     const study = Object.hasOwn(studies,key) ? studies[key] : null;
     if (!Object.hasOwn(byKey,key) && !study) return false;
-    const body = study ? study() : singleStudy(w);
+    const performanceEntry = projectSource === '#improvements' && Object.hasOwn(performanceCases, key);
+    const body = performanceEntry ? performanceStudy(key) : study ? study() : singleStudy(w);
     const sourceLabel = { '#home': '포트폴리오 홈', '#improvements': '성과·개선 사례' };
     content.innerHTML = `<article class="detail-wrap">${body}<div class="detail-end"><a data-close-project href="${esc(projectSource)}">← ${sourceLabel[projectSource] || '작업 목록'}</a><a href="mailto:8403ss@naver.com">문의하기 ↗</a></div></article>`;
     if (!dialog.open) dialog.showModal();
