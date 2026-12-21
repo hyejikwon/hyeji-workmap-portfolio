@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=20261215-folder">
   <link rel="stylesheet" href="art-direction.css?v=20261215-folder">
   <link rel="stylesheet" href="motion-direction.css?v=20261215-folder">
-  <link rel="stylesheet" href="folder.css?v=20261217-andar">
+  <link rel="stylesheet" href="folder.css?v=20261221-performance">
   <script src="works.js?v=20261217-andar" defer></script>
   <script>
     // Collect analytics on the published portfolio only.
@@ -28,7 +28,7 @@
       document.head.appendChild(googleTag);
     }
   </script>
-  <script src="app.js?v=20261221-ga4" defer></script>
+  <script src="app.js?v=20261221-performance" defer></script>
 </head>
 <body>
   <a class="skip" href="#archive">작업으로 바로가기</a>
@@ -94,21 +94,146 @@
       <section class="desktop-window" data-view="improvements" aria-labelledby="improvements-title" hidden>
         <header class="window-bar"><a class="window-control" href="#archive" aria-label="이전 화면으로 돌아가기">←</a><h1 id="improvements-title" tabindex="-1">성과·개선 사례</h1><a class="window-control window-close" href="#home" aria-label="성과·개선 사례 닫기">×</a></header>
         <div class="window-body evidence-list">
-          <a class="evidence-case evidence-case-link" href="#project/corduroyRenewal" aria-labelledby="corduroy-case-title" aria-describedby="corduroy-case-result">
-            <img src="assets/corduroy-page-board-after.jpg" alt="" width="1600" height="1130" loading="lazy">
-            <div><p class="context-label">패션 · 상세페이지 리뉴얼</p><h2><span id="corduroy-case-title">커넥트킨록 코듀로이 셋업 리뉴얼</span> <span aria-hidden="true">↗</span></h2><p>착용 컷을 교체하고 재킷 선택 옵션을 상세페이지 상단에 배치했습니다.</p><p class="evidence-result" id="corduroy-case-result"><span>성과</span><span>리뉴얼 후 전년 동기 대비 무신사 주문 건수 530% 증가</span></p></div>
-          </a>
-          <article class="evidence-case">
-            <img src="assets/detail_04_connect_kinloch.webp" alt="커넥트킨록 상세페이지 리뉴얼" width="1600" height="1200">
-            <div><p class="context-label">웹·상세페이지 · 리뉴얼 전후</p><h2><a href="#project/connectKinloch">커넥트킨록 상세페이지 리뉴얼 <span aria-hidden="true">↗</span></a></h2><p>분절돼 있던 화면을 정리하고, 착용 컷으로 핏을 본 뒤 소재와 사이즈를 확인할 수 있도록 정보 순서를 재구성했습니다.</p><p class="evidence-result"><span>성과</span><span>멀티 브랜드 상품 상세페이지 1,015건 전수 검수</span></p></div>
+          <div class="evidence-metrics" role="group" aria-label="주요 실무 성과">
+            <a class="evidence-metric" href="#project/corduroyRenewal">
+              <strong>+530<span>%</span></strong>
+              <span class="metric-label">무신사 주문 건수 증가 ↗</span>
+              <span class="metric-note">리뉴얼 후 전년 동기 대비</span>
+            </a>
+            <a class="evidence-metric" href="#project/connectKinloch">
+              <strong>1,015<span>건</span></strong>
+              <span class="metric-label">상품 상세페이지 전수 검수 ↗</span>
+              <span class="metric-note">멀티 브랜드 콘텐츠 품질 관리</span>
+            </a>
+            <a class="evidence-metric" href="#project/hostPanel">
+              <strong>10<span>회+</span></strong>
+              <span class="metric-label">홈쇼핑 디자인 제작 참여 ↗</span>
+              <span class="metric-note">연간 방송 시각물 제작</span>
+            </a>
+          </div>
+
+          <article class="evidence-case evidence-featured" aria-labelledby="corduroy-case-title">
+            <header class="evidence-heading">
+              <div>
+                <p class="context-label">패션 · 상세페이지 리뉴얼</p>
+                <h2 id="corduroy-case-title">커넥트킨록 코듀로이 셋업 리뉴얼</h2>
+                <p class="evidence-description">재고가 많이 남은 이전 시즌 상품의 재촬영을 제안하고, 썸네일과 상세페이지를 리뉴얼했습니다.</p>
+              </div>
+              <a class="evidence-detail-link" href="#project/corduroyRenewal">프로젝트 보기 ↗</a>
+            </header>
+            <div class="evidence-pair">
+              <figure class="evidence-figure evidence-before">
+                <figcaption><strong>BEFORE</strong><span>개선 전</span></figcaption>
+                <a class="evidence-art" href="#project/corduroyRenewal" aria-label="코듀로이 셋업 개선 전후 상세 보기">
+                  <img src="assets/corduroy-page-board-before.jpg" alt="기존 코듀로이 셋업 상세페이지 구성" width="1600" height="1130" decoding="async">
+                </a>
+                <p>긴 인트로와 불명확한 재킷 선택 옵션</p>
+              </figure>
+              <figure class="evidence-figure evidence-after">
+                <figcaption><strong>AFTER</strong><span>개선 후</span></figcaption>
+                <a class="evidence-art" href="#project/corduroyRenewal" aria-label="코듀로이 셋업 개선 후 상세 보기">
+                  <img src="assets/corduroy-page-board-after.jpg" alt="리뉴얼한 코듀로이 셋업 상세페이지 구성" width="1600" height="1130" decoding="async">
+                </a>
+                <p>새 착용 컷과 상단 옵션으로 정보 전달 개선</p>
+              </figure>
+            </div>
+            <div class="evidence-proof">
+              <div>
+                <h3>개선 포인트</h3>
+                <ul>
+                  <li>실제 색감과 브랜드 무드에 맞춘 재촬영 제안 및 썸네일 교체</li>
+                  <li>재킷 택 1·공통 팬츠 선택 옵션을 상단에 배치</li>
+                  <li>상품 정보 순서와 레이아웃 통일</li>
+                </ul>
+              </div>
+              <div class="evidence-proof-result" id="corduroy-case-result">
+                <strong>+530%</strong>
+                <h3>리뉴얼 후 무신사 주문 건수 증가</h3>
+                <p>전년 동기 3개월 비교 · MD 집계</p>
+                <p>두 기간 별도 광고·프로모션 미진행, 판매가 차이 미미</p>
+              </div>
+            </div>
           </article>
-          <article class="evidence-case">
-            <img src="assets/detail_02_toothgranule_official.webp" alt="덴클 그래뉼 치약 공식몰 페이지" width="1600" height="1200">
-            <div><p class="context-label">웹·상세페이지 · 채널별 비교</p><h2><a href="#project/channel"><span data-channel-title>하나의 제품, 두 가지 상세페이지</span> <span aria-hidden="true">↗</span></a></h2><p>공식몰은 사용 만족도·성분·기능을, 카카오 선물하기는 패키지와 연출 이미지를 앞에 배치했습니다.</p><p class="evidence-result"><span>성과</span><span>공식몰·카카오 선물하기 맞춤 상세페이지 2종 제작</span></p></div>
+
+          <article class="evidence-case evidence-support" aria-labelledby="renewal-evidence-title">
+            <div class="evidence-copy">
+              <p class="context-label">웹·상세페이지 · 리뉴얼 전후</p>
+              <h2 id="renewal-evidence-title">커넥트킨록 상세페이지 리뉴얼</h2>
+              <p class="evidence-description">착용 컷, 소재, 디테일, 사이즈 순으로 정보 구조를 통일했습니다.</p>
+              <div class="evidence-support-result">
+                <strong>1,015건</strong>
+                <p>멀티 브랜드 상품 상세페이지 전수 검수</p>
+              </div>
+              <a class="evidence-detail-link" href="#project/connectKinloch">프로젝트 보기 ↗</a>
+            </div>
+            <div class="evidence-pair">
+              <figure class="evidence-figure evidence-before">
+                <figcaption><strong>BEFORE</strong><span>기존 구성 예시</span></figcaption>
+                <a class="evidence-art" href="#project/connectKinloch" aria-label="커넥트킨록 기존 상세페이지 구성 보기">
+                  <img src="assets/detail_04_connect_kinloch_before.png" alt="리뉴얼 전 상세페이지 구성 예시" loading="lazy" decoding="async">
+                </a>
+              </figure>
+              <figure class="evidence-figure evidence-after">
+                <figcaption><strong>AFTER</strong><span>리뉴얼 구성 예시</span></figcaption>
+                <a class="evidence-art" href="#project/connectKinloch" aria-label="커넥트킨록 리뉴얼 상세페이지 구성 보기">
+                  <img src="assets/detail_04_connect_kinloch.webp" alt="리뉴얼 후 상세페이지 구성 예시" loading="lazy" decoding="async">
+                </a>
+              </figure>
+            </div>
           </article>
-          <article class="evidence-case">
-            <img src="assets/lotte-panels-cover.svg" alt="롯데홈쇼핑 라이브 방송 판넬" width="750" height="500">
-            <div><p class="context-label">오프라인 · 방송 성과</p><h2><a href="#project/hostPanel"><span data-host-title>홈쇼핑 판넬·VMD 디자인과 방송 성과</span> <span aria-hidden="true">↗</span></a></h2><p>홈쇼핑 판넬 디자인·인쇄·제작을 연간 10회 이상 담당했습니다.</p><p class="evidence-result"><span>성과</span><span>동시간대 시청률 1위 기록 · 론칭 방송 품절</span></p></div>
+
+          <article class="evidence-case evidence-support" aria-labelledby="channel-evidence-title">
+            <div class="evidence-copy">
+              <p class="context-label">웹·상세페이지 · 채널별 디자인</p>
+              <h2 id="channel-evidence-title" data-channel-title>하나의 제품, 두 가지 상세페이지</h2>
+              <p class="evidence-description">공식몰은 만족도·성분·기능을, 카카오 선물하기는 패키지와 연출 이미지를 먼저 보여주도록 구성했습니다.</p>
+              <div class="evidence-support-result">
+                <strong>2종</strong>
+                <p>채널별 맞춤 상세페이지 제작</p>
+              </div>
+              <a class="evidence-detail-link" href="#project/channel">프로젝트 보기 ↗</a>
+            </div>
+            <div class="evidence-pair">
+              <figure class="evidence-figure">
+                <figcaption><strong>OFFICIAL STORE</strong><span>공식몰</span></figcaption>
+                <a class="evidence-art" href="#project/channel" aria-label="덴클 공식몰 상세페이지 보기">
+                  <img src="assets/detail_02_toothgranule_official.webp" alt="덴클 그래뉼 치약 공식몰 상세페이지" loading="lazy" decoding="async">
+                </a>
+              </figure>
+              <figure class="evidence-figure">
+                <figcaption><strong>KAKAO GIFT</strong><span>카카오 선물하기</span></figcaption>
+                <a class="evidence-art" href="#project/channel" aria-label="덴클 카카오 선물하기 상세페이지 보기">
+                  <div data-evidence-kakao><img src="assets/detail_03_toothgranule_kakao.webp" alt="덴클 그래뉼 치약 카카오 선물하기 상세페이지" loading="lazy"></div>
+                </a>
+              </figure>
+            </div>
+          </article>
+
+          <article class="evidence-case evidence-support" aria-labelledby="host-evidence-title">
+            <div class="evidence-copy">
+              <p class="context-label">오프라인 · 방송 성과</p>
+              <h2 id="host-evidence-title" data-host-title>홈쇼핑 판넬·VMD 디자인과 방송 성과</h2>
+              <p class="evidence-description">홈쇼핑 판넬 디자인·인쇄·제작을 연간 10회 이상 담당했습니다.</p>
+              <div class="evidence-support-result">
+                <strong>동시간대 시청률 1위</strong>
+                <p>참여 방송 성과 · 론칭 방송 품절</p>
+              </div>
+              <a class="evidence-detail-link" href="#project/hostPanel">프로젝트 보기 ↗</a>
+            </div>
+            <div class="evidence-pair">
+              <figure class="evidence-figure">
+                <figcaption><strong>DESIGN</strong><span>라이브 판넬</span></figcaption>
+                <a class="evidence-art" href="#project/hostPanel" aria-label="홈쇼핑 라이브 판넬 보기">
+                  <img src="assets/lotte-panels-cover.svg" alt="롯데홈쇼핑 라이브 판넬 디자인" loading="lazy" decoding="async">
+                </a>
+              </figure>
+              <figure class="evidence-figure">
+                <figcaption><strong>ON AIR</strong><span>실제 스튜디오</span></figcaption>
+                <a class="evidence-art evidence-studio" href="#project/hostPanel" aria-label="실제 홈쇼핑 방송 VMD 보기">
+                  <img src="assets/lotte-studio-close.png" alt="덴클 홈쇼핑 실제 스튜디오 제품 진열" loading="lazy" decoding="async">
+                </a>
+              </figure>
+            </div>
           </article>
         </div>
       </section>

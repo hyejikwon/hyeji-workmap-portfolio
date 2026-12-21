@@ -30,6 +30,7 @@
   const corduroyTitle = document.getElementById('corduroy-case-title').textContent;
   document.querySelector('[data-channel-title]').textContent = channelTitle;
   document.querySelector('[data-host-title]').textContent = byKey.hostPanel.title;
+  document.querySelector('[data-evidence-kakao]').innerHTML = projectArtwork(byKey.granule.image, '덴클 그래뉼 치약 카카오 선물하기 상세페이지');
   const caseStudies = [
     { key: 'corduroyRenewal', type: 'detail', title: corduroyTitle, image: 'assets/corduroy-page-board-after.jpg' },
     { ...byKey.edinburghCardNews, key: 'fashionContent', title: '에든버러클럽 SNS·시즌 프로모션' },
