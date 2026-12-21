@@ -46,6 +46,15 @@
   let selectedGroup = 'all';
   let selectedSector = 'all';
 
+  // GA4's automatic page views are kept separate from portfolio interactions.
+  function trackPortfolio(eventName, details = {}) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', eventName, {
+      page_title: document.title,
+      ...details,
+    });
+  }
+
   function sectorOf(work) {
     if (fashionKeys.has(work.key)) return 'fashion';
     if (beautyKeys.has(work.key)) return 'beauty';
@@ -93,9 +102,17 @@
     const buttons = [...document.querySelectorAll('[data-' + selector + ']')];
     for (const button of buttons) {
       button.addEventListener('click', () => {
+        const changed = button.getAttribute('aria-pressed') !== 'true';
         choose(button.dataset[selector]);
         for (const peer of buttons) peer.setAttribute('aria-pressed', String(peer === button));
         renderArchive();
+        if (changed) {
+          trackPortfolio('portfolio_filter_select', {
+            content_group: 'Work',
+            work_category: selectedGroup,
+            work_sector: selectedSector,
+          });
+        }
       });
     }
   }
@@ -128,6 +145,14 @@
     viewer.showModal();
     viewer.scrollTop = 0;
     viewer.querySelector('.image-viewer-canvas').scrollTo(0,0);
+    if (dialog.open && activeHash.startsWith('#project/')) {
+      const key = activeHash.slice('#project/'.length);
+      trackPortfolio('portfolio_image_view', {
+        content_group: 'Projects',
+        project_id: key,
+        project_name: title(catalogByKey[key]),
+      });
+    }
   });
   document.getElementById('close-image').addEventListener('click',()=>viewer.close());
   document.getElementById('back-image').addEventListener('click',()=>viewer.close());
@@ -413,7 +438,19 @@
     if (hash.startsWith('#project/')) {
       const projectSource = activeParent || defaultParent(hash);
       showSection(projectSource === homeHash ? 'home' : viewByHash[projectSource] || 'work');
-      if (renderProject(hash.slice('#project/'.length), projectSource)) return;
+      const key = hash.slice('#project/'.length);
+      if (renderProject(key, projectSource)) {
+        const work = catalogByKey[key];
+        trackPortfolio('portfolio_project_view', {
+          content_group: 'Projects',
+          project_id: key,
+          project_name: title(work),
+          work_category: groups[work.type],
+          work_sector: sectorOf(work),
+          source_section: viewByHash[projectSource] || 'home',
+        });
+        return;
+      }
       history.replaceState(null, '', '#archive');
       activeHash = hash = '#archive';
       activeParent = '';
@@ -422,8 +459,14 @@
     if (viewer.open) viewer.close();
     if (dialog.open) dialog.close();
     document.body.classList.remove('modal-open');
-    showSection(viewByHash[hash] || 'home');
-    document.title = '권혜지 — Web & Content Designer';
+    const sectionName = viewByHash[hash] || 'home';
+    showSection(sectionName);
+    const sectionTitles = { home: 'Home', work: 'Work', about: 'About me', resume: 'Resume', improvements: '성과·개선 사례' };
+    document.title = sectionName === 'home' ? '권혜지 — Web & Content Designer' : sectionTitles[sectionName] + ' — 권혜지';
+    trackPortfolio('portfolio_section_view', {
+      content_group: 'Portfolio',
+      section_name: sectionName,
+    });
 
     if (focus) {
       window.scrollTo(0, history.state?.portfolioScroll || 0);
@@ -451,6 +494,14 @@
     openers.set(activeHash, link);
     history.pushState({portfolioParent: activeHash}, '', next);
     route(true);
+  });
+
+  document.addEventListener('click', event => {
+    const contact = event.target.closest('a[href^="mailto:"]');
+    if (!contact || event.defaultPrevented) return;
+    trackPortfolio('portfolio_contact_click', {
+      section_name: dialog.open ? 'project' : activeSection?.dataset.view || 'home',
+    });
   });
 
   function topWindow() {

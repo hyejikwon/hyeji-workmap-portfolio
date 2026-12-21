@@ -11,7 +11,24 @@
   <link rel="stylesheet" href="motion-direction.css?v=20261215-folder">
   <link rel="stylesheet" href="folder.css?v=20261217-andar">
   <script src="works.js?v=20261217-andar" defer></script>
-  <script src="app.js?v=20261217-andar" defer></script>
+  <script>
+    // Collect analytics on the published portfolio only.
+    if (location.hostname === 'hyejikwon.github.io' &&
+        location.pathname.startsWith('/hyeji-workmap-portfolio/')) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-ZH5CLVNJ6F', {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false
+      });
+      const googleTag = document.createElement('script');
+      googleTag.async = true;
+      googleTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-ZH5CLVNJ6F';
+      document.head.appendChild(googleTag);
+    }
+  </script>
+  <script src="app.js?v=20261221-ga4" defer></script>
 </head>
 <body>
   <a class="skip" href="#archive">작업으로 바로가기</a>
