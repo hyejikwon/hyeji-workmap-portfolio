@@ -13,14 +13,14 @@
 
   const groups = {
     detail: 'web', sns: 'content', event: 'content', visual: 'ai',
-    offline: 'offline', print: 'offline',
+    offline: 'offline', print: 'offline', operations: 'operations',
   };
   const fashionKeys = new Set([
     'corduroyRenewal', 'connectKinloch', 'edinburghClub', 'fashionContent', 'edinburghCardNews',
     'edinburghEventInfo', 'kinlochMoodBoard', 'influencerSponsorship', 'summerBanner',
     'seasonOffBanner', 'chuseokBigSale', 'edinburghCompanyDeck', 'andarFestival',
     'connectKinlochProposal', 'visualAi01', 'visualAi02', 'visualAi03',
-    'visualAi04', 'visualAi05', 'visualAi06',
+    'visualAi04', 'visualAi05', 'visualAi06', 'designRequestWorkflow',
   ]);
   const beautyKeys = new Set([
     'pinkHaloTintLaunch', 'visualAi13', 'visualAi11', 'visualAi12', 'visualAi14', 'visualAi15',
@@ -40,7 +40,13 @@
     'visualAi01', 'connectKinloch', 'andarFestival', 'wadizFunding', 'denclePackage', 'dencleAds',
   ];
   const catalog = [...works, ...caseStudies];
-  const catalogByKey = Object.fromEntries(catalog.map(work => [work.key, work]));
+  const workflowCase = {
+    key: 'designRequestWorkflow',
+    type: 'operations',
+    title: '디자인 요청 및 진행 관리 체계 구축',
+    image: 'assets/design-request-workflow.png',
+  };
+  const catalogByKey = Object.fromEntries([...catalog, workflowCase].map(work => [work.key, work]));
   const grid = document.getElementById('archive-grid');
   const workCount = document.getElementById('work-count');
   let selectedGroup = 'all';
@@ -186,6 +192,17 @@
     .replace(/\n/g,'<br>');
   const head=(category,heading,summary,periodLabel='')=>`<header class="detail-header"><span class="eyebrow">${esc(category)}</span><h1 id="detail-title" tabindex="-1">${esc(heading)}</h1>${periodLabel?`<p class="project-period">${esc(periodLabel)}</p>`:''}<p>${detailCopy(summary)}</p></header>`;
   const performanceCases = {
+    [workflowCase.key]: {
+      category: '업무 개선 · 디자인 운영',
+      title: workflowCase.title,
+      summary: '디자인 요청 누락을 줄이기 위해 요청 사항·일정·완료 여부·파일 경로를 한 곳에서 관리하도록 구성했습니다.',
+      metrics: [{ value: '33', unit: '건', label: '디자인 요청 및 완료 이력 관리', basis: '2025.06–2026.02 · 시트 기록 기준' }],
+      contribution: '디자인 요청 관리 시트 기획·제작',
+      visuals: [
+        { label: 'DESIGN REQUEST LOG', sublabel: '실제 요청 내역 일부 · 요청자명·경로 가상 표기', image: workflowCase.image, caption: '실제 요청 내역 일부를 재구성했으며, 요청자명과 사내 파일 경로는 가상 정보로 표기했습니다.', alt: '요청일, 요청자, 업무, 참고 자료, 완료 희망일, 채널, 완료 여부 및 완료 경로를 정리한 익명화 디자인 요청 관리 시트' },
+      ],
+    },
+
     corduroyRenewal: {
       category: '패션 · 상세페이지 리뉴얼',
       title: corduroyTitle,
@@ -250,7 +267,7 @@
           </div>
         </div>`).join('')}
       </div>
-      <div class="performance-project-pair${key === 'corduroyRenewal' ? ' performance-project-pair-corduroy' : ''}">
+      <div class="performance-project-pair${key === 'corduroyRenewal' ? ' performance-project-pair-corduroy' : item.visuals.length === 1 ? ' performance-project-pair-single' : ''}">
         ${item.visuals.map(visual => `<figure class="performance-project-figure${visual.state ? ' performance-project-' + visual.state : ''}">
           <figcaption><strong>${esc(visual.label)}</strong><span>${esc(visual.sublabel)}</span></figcaption>
           <a class="performance-project-image" href="${esc(visual.image)}" data-enlarge aria-label="${esc(visual.alt)} 크게 보기">
@@ -439,7 +456,7 @@
   }
 
   function defaultParent(hash) {
-    if (hash === '#project/corduroyRenewal') return '#improvements';
+    if (hash === '#project/corduroyRenewal' || hash === '#project/' + workflowCase.key) return '#improvements';
     if (hash.startsWith('#project/') || hash === '#improvements') return '#archive';
     return homeHash;
   }
@@ -472,8 +489,8 @@
       corduroyRenewal: corduroyStudy,
     };
     const study = Object.hasOwn(studies,key) ? studies[key] : null;
-    if (!Object.hasOwn(byKey,key) && !study) return false;
-    const performanceEntry = projectSource === '#improvements' && Object.hasOwn(performanceCases, key);
+    const performanceEntry = (projectSource === '#improvements' || key === workflowCase.key) && Object.hasOwn(performanceCases, key);
+    if (!Object.hasOwn(byKey,key) && !study && !performanceEntry) return false;
     const body = performanceEntry ? performanceStudy(key) : study ? study() : singleStudy(w);
     const sourceLabel = { '#home': '포트폴리오 홈', '#improvements': '성과·개선 사례' };
     content.innerHTML = `<article class="detail-wrap">${body}<div class="detail-end"><a data-close-project href="${esc(projectSource)}">← ${sourceLabel[projectSource] || '작업 목록'}</a><a href="mailto:8403ss@naver.com">문의하기 ↗</a></div></article>`;
@@ -481,7 +498,7 @@
     document.body.classList.add('modal-open');
     content.scrollTop = 0;
     const caseTitles = { channel: channelTitle, fashionContent: '에든버러클럽 SNS·시즌 프로모션', corduroyRenewal: corduroyTitle };
-    document.title = (caseTitles[key] || title(w)) + ' — 권혜지';
+    document.title = (caseTitles[key] || title(catalogByKey[key])) + ' — 권혜지';
     content.querySelector('h1').focus({preventScroll:true});
     return true;
   }

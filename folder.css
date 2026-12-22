@@ -443,3 +443,9 @@ button { font: inherit; }
   .performance-project-caption { font-size: 13px; }
   .performance-project-meta { margin-top: 16px; }
 }
+
+/* Full-width request history evidence */
+.performance-project-pair-single { grid-template-columns: minmax(0,1fr); max-width: 1080px; }
+.performance-project-pair-single .performance-project-artwork { padding: 0; aspect-ratio: auto; }
+.performance-project-pair-single .performance-project-artwork img { width: 100%; height: auto; }
+.performance-project-pair-single .performance-project-caption > span:first-child { color: var(--muted); font-weight: 450; font-size: 13px; }
