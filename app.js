@@ -44,7 +44,7 @@
     key: 'designRequestWorkflow',
     type: 'operations',
     title: '디자인 요청 및 진행 관리 체계 구축',
-    image: 'assets/design-request-workflow.png',
+    image: 'assets/design-request-sheet.png',
   };
   const catalogByKey = Object.fromEntries([...catalog, workflowCase].map(work => [work.key, work]));
   const grid = document.getElementById('archive-grid');
@@ -195,11 +195,11 @@
     [workflowCase.key]: {
       category: '업무 개선 · 디자인 운영',
       title: workflowCase.title,
-      summary: '디자인 요청 누락을 줄이기 위해 요청 사항·일정·완료 여부·파일 경로를 한 곳에서 관리하도록 구성했습니다.',
-      metrics: [{ value: '33', unit: '건', label: '디자인 요청 및 완료 이력 관리', basis: '2025.06–2026.02 · 시트 기록 기준' }],
+      summary: '동시다발적인 디자인 요청 누락을 줄이기 위해 요청 사항을 공유 시트에서 관리하도록 구성했습니다.\nGoogle Sheets 공유 링크를 가진 누구나 접속해 요청을 직접 작성·수정할 수 있도록 했습니다.',
+      metrics: [],
       contribution: '디자인 요청 관리 시트 기획·제작',
       visuals: [
-        { label: 'DESIGN REQUEST LOG', sublabel: '실제 요청 내역 일부 · 요청자명·경로 가상 표기', image: workflowCase.image, caption: '실제 요청 내역 일부를 재구성했으며, 요청자명과 사내 파일 경로는 가상 정보로 표기했습니다.', alt: '요청일, 요청자, 업무, 참고 자료, 완료 희망일, 채널, 완료 여부 및 완료 경로를 정리한 익명화 디자인 요청 관리 시트' },
+        { label: 'GOOGLE SHEETS', sublabel: '디자인 요청 관리 시트', image: workflowCase.image, caption: '실제 Google 공유 시트의 요청 기록과 원본 서식을 사용했습니다. 요청자명과 사내 파일 경로는 가상 표기로 변경했습니다.', alt: '요청일, 요청자, 업무, 참고 자료, 완료 희망일, 채널, 완료 여부 및 완료 경로를 정리한 익명화 디자인 요청 관리 시트' },
       ],
     },
 
@@ -258,7 +258,7 @@
     const item = performanceCases[key];
     return `<div class="performance-project">
       ${head(item.category, item.title, item.summary)}
-      <div class="performance-project-metrics${item.metrics.length > 1 ? ' performance-project-metrics-multiple' : ''}">
+      ${item.metrics.length ? `<div class="performance-project-metrics${item.metrics.length > 1 ? ' performance-project-metrics-multiple' : ''}">
         ${item.metrics.map(metric => `<div class="performance-project-metric">
           <strong>${esc(metric.value)}<span>${esc(metric.unit)}</span></strong>
           <div class="performance-metric-copy">
@@ -266,7 +266,7 @@
             ${metric.basis ? `<p>${esc(metric.basis)}</p>` : ''}
           </div>
         </div>`).join('')}
-      </div>
+      </div>` : ''}
       <div class="performance-project-pair${key === 'corduroyRenewal' ? ' performance-project-pair-corduroy' : item.visuals.length === 1 ? ' performance-project-pair-single' : ''}">
         ${item.visuals.map(visual => `<figure class="performance-project-figure${visual.state ? ' performance-project-' + visual.state : ''}">
           <figcaption><strong>${esc(visual.label)}</strong><span>${esc(visual.sublabel)}</span></figcaption>
